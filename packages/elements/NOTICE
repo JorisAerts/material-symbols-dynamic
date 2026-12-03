@@ -1,0 +1,11 @@
+material-symbols-dynamic
+Copyright 2026 Joris Aerts
+
+This product includes icon data derived from Material Symbols
+(https://fonts.google.com/icons, https://github.com/google/material-design-icons),
+Copyright Google LLC, licensed under the Apache License, Version 2.0.
+
+The icon outlines and variation deltas in the @material-symbols-dynamic/outlined,
+@material-symbols-dynamic/rounded and @material-symbols-dynamic/sharp packages
+are extracted from the Material Symbols
+variable fonts and re-encoded; they are not the original font files.

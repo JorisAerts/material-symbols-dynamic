@@ -1,0 +1,17 @@
+{
+  "extends": "@tsconfig/strictest/tsconfig.json",
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": ["ESNext"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    // Font parsing indexes typed arrays in hot loops; per-access undefined checks would only add noise.
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["scripts", "playground/*.ts", "test/make-reference.ts", "test/outline-nodes.ts", "*.ts"]
+}

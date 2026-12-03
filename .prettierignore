@@ -1,0 +1,4 @@
+# Besides .gitignore: tracked but generated or fetched
+pnpm-lock.yaml
+fonts/
+test/fixtures/

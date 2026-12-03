@@ -1,0 +1,180 @@
+name: Publish core and framework packages
+
+# Publishes the hand-versioned packages (core and the framework wrappers): every one whose
+# package.json version is not on npm yet or has no GitHub release (scripts/publish-plan.ts), core
+# first, with a GitHub release per package (tag `<package>@<version>`). The style packages are
+# released by update-fonts.yml, except their first release, which this workflow publishes too, so
+# the first push publishes all ten packages.
+#
+# Least privilege: `build` is read-only and the only job that runs project code; `release` holds
+# the write and OIDC permissions and only publishes the tarballs `build` packed.
+#
+# One-time setup: an NPM_TOKEN secret for the very first publish; then an npm Trusted Publisher on
+# each package (publish.yml for core and the wrappers, update-fonts.yml for the style packages).
+on:
+  push:
+    branches: [main]
+    paths:
+      - packages/core/package.json
+      - packages/elements/package.json
+      - packages/react/package.json
+      - packages/vue/package.json
+      - packages/svelte/package.json
+      - packages/solid/package.json
+      - packages/solid-1/package.json
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      count: ${{ steps.plan.outputs.count }}
+      backport: ${{ steps.plan.outputs.backport }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      # Needs no dependencies: pushes with nothing to publish stop here, before pnpm install.
+      - name: Plan publish
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/publish-plan.ts
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: steps.plan.outputs.count > 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.plan.outputs.count > 0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - if: steps.plan.outputs.count > 0
+        run: pnpm install --frozen-lockfile
+
+      # The tests render real icons, so they need the generated style packages.
+      - name: Fetch pinned fonts and generate icon modules
+        if: steps.plan.outputs.count > 0
+        run: |
+          pnpm fetch-fonts
+          pnpm generate
+
+      - name: Build and test
+        if: steps.plan.outputs.count > 0
+        run: |
+          pnpm build
+          pnpm test
+
+      # pnpm pack turns `workspace:` specs into real versions; npm publish would ship them verbatim.
+      - name: Pack
+        if: steps.plan.outputs.count > 0
+        env:
+          PACKAGES: ${{ steps.plan.outputs.packages }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/tarballs"
+          for pkg in $PACKAGES; do
+            cd "packages/$pkg"
+            pnpm pack --pack-destination "$RUNNER_TEMP/$pkg"
+            mv "$RUNNER_TEMP/$pkg"/*.tgz "$GITHUB_WORKSPACE/tarballs/$pkg.tgz"
+            cd - > /dev/null
+          done
+          ls -l tarballs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.plan.outputs.count > 0
+        with:
+          name: tarballs
+          if-no-files-found: error
+          retention-days: 7
+          path: tarballs/
+
+  # Needs an `npm` environment limited to main (repo settings).
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main' && needs.build.outputs.count > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: write # tags and releases
+      id-token: write # npm trusted publishing + provenance
+      actions: write # trigger the Pages deploy after a first style release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # Trusted publishing (OIDC) needs npm >= 11.5.1.
+      - name: Upgrade npm
+        run: npm install -g npm@11.21.3
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tarballs
+          path: tarballs
+
+      # Idempotent per package, so a rerun picks up where a failed one stopped. A version below
+      # npm's `latest` goes out under the `backport` dist-tag instead.
+      - name: Publish to npm and create GitHub releases
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES: ${{ needs.build.outputs.packages }}
+          BACKPORT: ${{ needs.build.outputs.backport }}
+          # Optional: only needed until trusted publishing is configured on npmjs.com.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          for pkg in $PACKAGES; do
+            name=$(node -p "require('./packages/$pkg/package.json').name")
+            version=$(node -p "require('./packages/$pkg/package.json').version")
+            if [ -n "$(npm view "$name@$version" version 2> /dev/null)" ]; then
+              echo "$name@$version is already on npm"
+            else
+              case " $BACKPORT " in
+                *" $pkg "*) dist_tag=backport ;;
+                *) dist_tag=latest ;;
+              esac
+              npm publish "./tarballs/$pkg.tgz" --provenance --access public --tag "$dist_tag"
+            fi
+            tag="$pkg@$version"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "release $tag exists"
+            else
+              gh release create "$tag" --target "$GITHUB_SHA" --title "$name $version" \
+                --notes "\`$name@$version\` on [npm](https://www.npmjs.com/package/$name/v/$version)."
+            fi
+          done
+
+      # A first style release (see scripts/publish-plan.ts) brings the icons online; later font
+      # releases redeploy from update-fonts.yml.
+      - name: Deploy playground
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES: ${{ needs.build.outputs.packages }}
+        run: |
+          case " $PACKAGES " in
+            *" outlined "* | *" rounded "* | *" sharp "*) gh workflow run pages.yml --ref "$GITHUB_REF_NAME" ;;
+            *) echo "no style package released" ;;
+          esac

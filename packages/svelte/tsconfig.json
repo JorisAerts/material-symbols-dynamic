@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.lib.json",
+  "compilerOptions": { "noEmit": true, "skipLibCheck": false },
+  "include": ["src/*.d.ts", "src/*.svelte"]
+}

@@ -1,0 +1,31 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # packages/solid-1 (and the root solid-js-1 alias) must stay on Solid 1; packages/solid
+      # moves to a new Solid major by hand, together with its peer range.
+      - dependency-name: solid-js
+        update-types: [version-update:semver-major]
+      - dependency-name: solid-js-1
+        update-types: [version-update:semver-major]
+      # babel-preset-solid, used by packages/solid-1, has a ^7 peer on @babel/core.
+      - dependency-name: '@babel/core'
+        update-types: [version-update:semver-major]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        patterns: ['*']

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Material Symbols Dynamic">
+  <title>Material Symbols Dynamic</title>
+  <rect width="48" height="48" rx="11" fill="#105eb1"/>
+  <g fill="none" stroke="#fff" stroke-linejoin="round" transform="translate(24 24.3) scale(1.13) translate(-24 -24)">
+    <circle cx="15" cy="15" r="6.1" stroke-width="1.7"/>
+    <rect x="27.2" y="9.2" width="11.6" height="11.6" rx="2.6" stroke-width="2.6"/>
+    <path stroke-width="3.8" d="M15 27.6L21.2 38.2H8.8Z"/>
+    <path fill="#fff" stroke-width="1.2" d="M33 39.6L26.6 32.6A3.75 3.75 0 1 1 33 28.9A3.75 3.75 0 1 1 39.4 32.6Z"/>
+  </g>
+</svg>

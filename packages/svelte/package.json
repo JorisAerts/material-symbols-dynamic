@@ -1,0 +1,82 @@
+{
+  "name": "@material-symbols-dynamic/svelte",
+  "version": "1.0.0",
+  "description": "Svelte 5 component (<MaterialSymbol>) for Material Symbols rendered on the fly as inline SVG, with every variable-font axis (fill, weight, grade, optical size) as a prop. No icon font, no pre-rendered SVGs; only the icons you import are bundled.",
+  "keywords": [
+    "material-symbols",
+    "material-icons",
+    "material-design",
+    "google-fonts",
+    "icons",
+    "icon",
+    "svg",
+    "svg-icons",
+    "variable-font",
+    "tree-shakeable",
+    "svelte",
+    "svelte5",
+    "svelte-component",
+    "sveltekit",
+    "runes",
+    "ssr",
+    "component",
+    "fill",
+    "weight",
+    "grade",
+    "optical-size"
+  ],
+  "homepage": "https://github.com/JorisAerts/material-symbols-dynamic/tree/main/packages/svelte#readme",
+  "bugs": "https://github.com/JorisAerts/material-symbols-dynamic/issues",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Joris Aerts",
+    "email": "3611758+JorisAerts@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JorisAerts/material-symbols-dynamic.git",
+    "directory": "packages/svelte"
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "svelte": "./src/index.js",
+  "typesVersions": {
+    "*": {
+      "MaterialSymbol.svelte": [
+        "./src/MaterialSymbol.svelte.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "svelte": "./src/index.js",
+      "default": "./src/index.js"
+    },
+    "./MaterialSymbol.svelte": {
+      "types": "./src/MaterialSymbol.svelte.d.ts",
+      "svelte": "./src/MaterialSymbol.svelte"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@material-symbols-dynamic/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "svelte": "^5"
+  },
+  "devDependencies": {
+    "svelte": "5.60.0"
+  }
+}

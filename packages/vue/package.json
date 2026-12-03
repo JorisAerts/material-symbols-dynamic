@@ -1,0 +1,101 @@
+{
+  "name": "@material-symbols-dynamic/vue",
+  "version": "1.0.0",
+  "description": "Vue 3 component and plugin (<MaterialSymbol>, createSymbol) for Material Symbols rendered on the fly as inline SVG, with every variable-font axis (fill, weight, grade, optical size) as a prop. No icon font, no pre-rendered SVGs; only the icons you import are bundled.",
+  "keywords": [
+    "material-symbols",
+    "material-icons",
+    "material-design",
+    "google-fonts",
+    "icons",
+    "icon",
+    "svg",
+    "svg-icons",
+    "variable-font",
+    "tree-shakeable",
+    "vue",
+    "vue3",
+    "vue-component",
+    "vue-icons",
+    "vuetify",
+    "nuxt",
+    "ssr",
+    "component",
+    "fill",
+    "weight",
+    "grade",
+    "optical-size"
+  ],
+  "homepage": "https://github.com/JorisAerts/material-symbols-dynamic/tree/main/packages/vue#readme",
+  "bugs": "https://github.com/JorisAerts/material-symbols-dynamic/issues",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Joris Aerts",
+    "email": "3611758+JorisAerts@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JorisAerts/material-symbols-dynamic.git",
+    "directory": "packages/vue"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "material-symbol": [
+        "./dist/material-symbol.d.ts"
+      ],
+      "create-symbol": [
+        "./dist/create-symbol.d.ts"
+      ],
+      "plugin": [
+        "./dist/plugin.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./material-symbol": {
+      "types": "./dist/material-symbol.d.ts",
+      "default": "./dist/material-symbol.js"
+    },
+    "./create-symbol": {
+      "types": "./dist/create-symbol.d.ts",
+      "default": "./dist/create-symbol.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugin.d.ts",
+      "default": "./dist/plugin.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@material-symbols-dynamic/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.20"
+  },
+  "devDependencies": {
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vue": "3.5.46"
+  }
+}

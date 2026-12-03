@@ -1,0 +1,304 @@
+name: Update Material Symbols and release
+
+# When google/material-design-icons has newer variable fonts: regenerate the style packages, bump
+# those whose contents changed (scripts/release-plan.ts), commit to main, publish to npm and create
+# a GitHub release per package.
+#
+# Least privilege: `check` and `build` are read-only, and `build` is the only job that runs project
+# code; `release` holds the write and OIDC permissions and only publishes what `build` produced.
+#
+# Upstream usually pushes new fonts weekly, early Thursday/Friday UTC.
+#
+# One-time setup:
+#   - npm: a Trusted Publisher for update-fonts.yml on each style package, or an NPM_TOKEN secret
+#     (required for the very first publish).
+#   - If main is protected, let github-actions[bot] push to it (or use a PAT/App token for the push).
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays 06:00 UTC
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Run the release steps even if upstream has no newer fonts (publishes pending or changed packages)'
+        type: boolean
+        default: false
+      allow-breaking:
+        description: 'Release even if it is breaking (icons removed or a new data format); review the failed run first'
+        type: boolean
+        default: false
+      commit:
+        description: 'Upstream commit to release (full SHA), e.g. the one a held breaking run reviewed; default: the newest'
+        type: string
+        default: ''
+
+permissions: {}
+
+concurrency:
+  group: update-fonts
+  cancel-in-progress: false
+
+jobs:
+  # fetch-fonts.ts has no dependencies, so weeks without new fonts stop here, before pnpm install.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      run: ${{ steps.go.outputs.run }}
+      changed: ${{ steps.go.outputs.changed }}
+      commit: ${{ steps.go.outputs.commit }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Check upstream for newer fonts
+        id: check
+        run: node scripts/fetch-fonts.ts --check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # A given commit wins over the newest upstream one, so a reviewed breaking set is what gets released.
+      - name: Decide whether to run
+        id: go
+        env:
+          CHANGED: ${{ steps.check.outputs.changed }}
+          NEWEST: ${{ steps.check.outputs.commit }}
+          COMMIT: ${{ inputs.commit }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ -n "$COMMIT" ]; then
+            if ! printf '%s' "$COMMIT" | grep -Eq '^[0-9a-f]{40}$'; then
+              echo "::error::commit must be a full 40-character SHA"
+              exit 1
+            fi
+            changed=true
+          else
+            COMMIT=$NEWEST
+            changed=$CHANGED
+          fi
+          if [ "$changed" = true ] || [ "$FORCE" = true ]; then run=true; else run=false; fi
+          {
+            echo "run=$run"
+            echo "changed=$changed"
+            echo "commit=$COMMIT"
+          } >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      packages: ${{ steps.plan.outputs.packages }}
+      count: ${{ steps.plan.outputs.count }}
+      breaking: ${{ steps.plan.outputs.breaking }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # The commit `check` saw, not whatever upstream has by now, so the lock, commit message and
+      # release notes all name the fonts that were built and tested.
+      - name: Fetch upstream fonts
+        if: needs.check.outputs.changed == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: node scripts/fetch-fonts.ts --commit "$COMMIT"
+
+      - name: Fetch pinned fonts
+        if: needs.check.outputs.changed != 'true'
+        run: node scripts/fetch-fonts.ts
+
+      - name: Regenerate packages and HarfBuzz reference
+        run: |
+          pnpm generate
+          pnpm make-reference
+
+      # Undocumented Google endpoint: if it fails, keep the committed snapshot rather than block the release.
+      - name: Refresh icon metadata
+        continue-on-error: true
+        run: node scripts/fetch-metadata.ts
+
+      - name: Diff icon names
+        run: |
+          mkdir -p release-notes
+          node scripts/diff-names.ts > release-notes/icon-diff.md
+
+      - name: Build and test
+        run: |
+          pnpm build
+          pnpm test
+
+      # Bumps each style package whose packed contents differ from npm, and also lists any whose
+      # version is ahead of npm or whose GitHub release is missing (a previous run failed midway).
+      - name: Plan release
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/release-plan.ts
+
+      # pnpm pack turns `workspace:` specs into real versions; npm publish from the directory would ship them verbatim.
+      - name: Pack
+        if: steps.plan.outputs.count > 0
+        env:
+          PACKAGES: ${{ steps.plan.outputs.packages }}
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/tarballs"
+          for style in $PACKAGES; do
+            cd "packages/$style"
+            pnpm pack --pack-destination "$RUNNER_TEMP/$style"
+            mv "$RUNNER_TEMP/$style"/*.tgz "$GITHUB_WORKSPACE/tarballs/$style.tgz"
+            cd - > /dev/null
+          done
+          ls -l tarballs
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          if-no-files-found: error
+          retention-days: 7
+          path: |
+            release-notes/
+            tarballs/
+            fonts/lock.json
+            fonts/names.json
+            fonts/metadata.json
+            test/fixtures/reference.json
+            packages/outlined/
+            packages/rounded/
+            packages/sharp/
+            !packages/*/node_modules/
+
+  # Needs an `npm` environment limited to main (repo settings).
+  release:
+    needs: [check, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      contents: write # push the version bump, tags and releases
+      id-token: write # npm trusted publishing + provenance
+      actions: write # trigger the Pages deploy (pushes made with GITHUB_TOKEN don't trigger workflows)
+    steps:
+      - name: Hold breaking releases for review
+        if: needs.build.outputs.breaking == 'true' && inputs.allow-breaking != true
+        env:
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: |
+          echo "::error::This release is breaking (icons removed or a new data format; see the build job's 'Plan release' log). Nothing was pushed or published. Review it, then run this workflow manually with 'allow-breaking' checked and commit '$COMMIT', so the reviewed fonts are the ones released."
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      # Trusted publishing (OIDC) needs npm >= 11.5.1.
+      - name: Upgrade npm
+        run: npm install -g npm@11.21.3
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+
+      # Pushes only on top of the commit `build` tested: if main moved meanwhile, the push fails and
+      # the next run starts over from the new main.
+      - name: Commit and push
+        id: commit
+        env:
+          PACKAGES: ${{ needs.build.outputs.packages }}
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git add fonts/lock.json fonts/names.json fonts/metadata.json test/fixtures/reference.json packages/*/package.json
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            echo "committed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          commit=$(node -p "require('./fonts/lock.json').commit")
+          date=$(node -p "require('./fonts/lock.json').date")
+          versions=""
+          for style in $PACKAGES; do
+            versions="$versions $style@$(node -p "require('./packages/$style/package.json').version")"
+          done
+          {
+            echo "Update Material Symbols fonts to ${commit:0:7} ($date)"
+            echo
+            [ -n "$versions" ] && echo "Release:$versions" && echo
+            cat release-notes/icon-diff.md
+          } > "$RUNNER_TEMP/commit-msg.txt"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -F "$RUNNER_TEMP/commit-msg.txt"
+          basic=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$basic"
+          if ! git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $basic" push \
+            --force-with-lease="refs/heads/$GITHUB_REF_NAME:$GITHUB_SHA" origin "HEAD:refs/heads/$GITHUB_REF_NAME"; then
+            echo "::error::Push failed: $GITHUB_REF_NAME has probably moved since $GITHUB_SHA, which this run tested. Nothing was published; run the workflow again."
+            exit 1
+          fi
+          echo "committed=true" >> "$GITHUB_OUTPUT"
+
+      # Idempotent per package, so a rerun picks up where a failed one stopped.
+      - name: Publish to npm and create GitHub releases
+        if: needs.build.outputs.count > 0
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES: ${{ needs.build.outputs.packages }}
+          # Optional: only needed until trusted publishing is configured on npmjs.com.
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          commit=$(node -p "require('./fonts/lock.json').commit")
+          date=$(node -p "require('./fonts/lock.json').date")
+          target=$(git rev-parse HEAD)
+          for style in $PACKAGES; do
+            name=$(node -p "require('./packages/$style/package.json').name")
+            version=$(node -p "require('./packages/$style/package.json').version")
+            if [ -n "$(npm view "$name@$version" version 2> /dev/null)" ]; then
+              echo "$name@$version is already on npm"
+            else
+              npm publish "./tarballs/$style.tgz" --provenance --access public --ignore-scripts
+            fi
+            tag="$style@$version"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              echo "release $tag exists"
+              continue
+            fi
+            {
+              echo "\`$name@$version\` on [npm](https://www.npmjs.com/package/$name/v/$version), generated from Material Symbols [\`${commit:0:7}\`](https://github.com/google/material-design-icons/commit/${commit}) (${date})."
+              echo
+              cat "release-notes/$style.md"
+            } > "$RUNNER_TEMP/release-$style.md"
+            gh release create "$tag" --target "$target" --title "$name $version" --notes-file "$RUNNER_TEMP/release-$style.md"
+          done
+
+      - name: Redeploy playground
+        if: steps.commit.outputs.committed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref "${GITHUB_REF_NAME}"

@@ -1,0 +1,103 @@
+{
+  "name": "@material-symbols-dynamic/solid",
+  "version": "1.0.0",
+  "description": "SolidJS component (<MaterialSymbol>, createSymbol) for Material Symbols rendered on the fly as inline SVG, with every variable-font axis (fill, weight, grade, optical size) as a prop. No icon font, no pre-rendered SVGs; only the icons you import are bundled.",
+  "keywords": [
+    "material-symbols",
+    "material-icons",
+    "material-design",
+    "google-fonts",
+    "icons",
+    "icon",
+    "svg",
+    "svg-icons",
+    "variable-font",
+    "tree-shakeable",
+    "solid",
+    "solidjs",
+    "solid-js",
+    "solid-component",
+    "jsx",
+    "ssr",
+    "component",
+    "fill",
+    "weight",
+    "grade",
+    "optical-size"
+  ],
+  "homepage": "https://github.com/JorisAerts/material-symbols-dynamic/tree/main/packages/solid#readme",
+  "bugs": "https://github.com/JorisAerts/material-symbols-dynamic/issues",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Joris Aerts",
+    "email": "3611758+JorisAerts@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JorisAerts/material-symbols-dynamic.git",
+    "directory": "packages/solid"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./src/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "material-symbol": [
+        "./src/material-symbol.d.ts"
+      ],
+      "create-symbol": [
+        "./src/create-symbol.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "solid": "./src/index.jsx",
+      "node": "./dist/server/index.js",
+      "default": "./dist/index.js"
+    },
+    "./material-symbol": {
+      "types": "./src/material-symbol.d.ts",
+      "solid": "./src/material-symbol.jsx",
+      "node": "./dist/server/material-symbol.js",
+      "default": "./dist/material-symbol.js"
+    },
+    "./create-symbol": {
+      "types": "./src/create-symbol.d.ts",
+      "solid": "./src/create-symbol.jsx",
+      "node": "./dist/server/create-symbol.js",
+      "default": "./dist/create-symbol.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@material-symbols-dynamic/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2",
+    "solid-js": "^2"
+  },
+  "devDependencies": {
+    "@babel/core": "7.29.17",
+    "@solidjs/babel-plugin": "2.0.3",
+    "@solidjs/web": "2.0.4",
+    "rolldown": "1.4.0",
+    "solid-js": "2.0.4"
+  }
+}

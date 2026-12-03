@@ -1,0 +1,12 @@
+packages:
+  - packages/*
+
+# Supply-chain hardening; most of these match pnpm 11 defaults but are pinned explicitly.
+minimumReleaseAge: 1440
+strictDepBuilds: true
+blockExoticSubdeps: true
+trustPolicy: no-downgrade
+allowBuilds: {}
+trustPolicyExclude:
+  # Solid 1.x is still published manually, without the trusted publishing Solid 2 uses.
+  - solid-js@1.9.20

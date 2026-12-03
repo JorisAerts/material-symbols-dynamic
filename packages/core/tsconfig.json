@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.lib.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "rootDir": "src",
+    "lib": ["ES2020"],
+    // Glyph decoding indexes typed arrays in hot loops.
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src"]
+}

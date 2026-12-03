@@ -1,0 +1,94 @@
+{
+  "name": "@material-symbols-dynamic/react",
+  "version": "1.0.0",
+  "description": "React component (<MaterialSymbol>, createSymbol) for Material Symbols rendered on the fly as inline SVG, with every variable-font axis (fill, weight, grade, optical size) as a prop. No icon font, no pre-rendered SVGs; only the icons you import are bundled.",
+  "keywords": [
+    "material-symbols",
+    "material-icons",
+    "material-design",
+    "google-fonts",
+    "icons",
+    "icon",
+    "svg",
+    "svg-icons",
+    "variable-font",
+    "tree-shakeable",
+    "react",
+    "react-component",
+    "react-icons",
+    "jsx",
+    "ssr",
+    "component",
+    "fill",
+    "weight",
+    "grade",
+    "optical-size"
+  ],
+  "homepage": "https://github.com/JorisAerts/material-symbols-dynamic/tree/main/packages/react#readme",
+  "bugs": "https://github.com/JorisAerts/material-symbols-dynamic/issues",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Joris Aerts",
+    "email": "3611758+JorisAerts@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JorisAerts/material-symbols-dynamic.git",
+    "directory": "packages/react"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "material-symbol": [
+        "./dist/material-symbol.d.ts"
+      ],
+      "create-symbol": [
+        "./dist/create-symbol.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./material-symbol": {
+      "types": "./dist/material-symbol.d.ts",
+      "default": "./dist/material-symbol.js"
+    },
+    "./create-symbol": {
+      "types": "./dist/create-symbol.d.ts",
+      "default": "./dist/create-symbol.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@material-symbols-dynamic/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": "^18 || ^19"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "name": "@material-symbols-dynamic/outlined",
+  "version": "1.0.0",
+  "description": "Material Symbols (outlined) as compact variable outline data: 4,000+ icons, one tree-shakeable module each, rendered to SVG at any fill, weight, grade and optical size by @material-symbols-dynamic/core.",
+  "keywords": [
+    "material-symbols",
+    "material-icons",
+    "material-design",
+    "google-fonts",
+    "icons",
+    "icon",
+    "svg",
+    "svg-icons",
+    "variable-font",
+    "tree-shakeable",
+    "material-symbols-outlined",
+    "outlined",
+    "icon-data",
+    "fill",
+    "weight",
+    "grade",
+    "optical-size"
+  ],
+  "homepage": "https://github.com/JorisAerts/material-symbols-dynamic/tree/main/packages/outlined#readme",
+  "bugs": "https://github.com/JorisAerts/material-symbols-dynamic/issues",
+  "type": "module",
+  "sideEffects": false,
+  "license": "Apache-2.0",
+  "author": {
+    "name": "Joris Aerts",
+    "email": "3611758+JorisAerts@users.noreply.github.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JorisAerts/material-symbols-dynamic.git",
+    "directory": "packages/outlined"
+  },
+  "main": "./index.js",
+  "module": "./index.js",
+  "types": "./index.d.ts",
+  "typesVersions": {
+    "*": {
+      "index.d.ts": [
+        "./index.d.ts"
+      ],
+      "names": [
+        "./names.d.ts"
+      ],
+      "dynamic": [
+        "./dynamic.d.ts"
+      ],
+      "*": [
+        "./icons/*.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./names": {
+      "types": "./names.d.ts",
+      "default": "./names.js"
+    },
+    "./dynamic": {
+      "types": "./dynamic.d.ts",
+      "default": "./dynamic.js"
+    },
+    "./meta.json": "./meta.json",
+    "./package.json": "./package.json",
+    "./*": {
+      "types": "./icons/*.d.ts",
+      "default": "./icons/*.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "names.js",
+    "names.d.ts",
+    "dynamic.js",
+    "dynamic.d.ts",
+    "types.d.ts",
+    "icon.d.ts",
+    "meta.json",
+    "icons",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@material-symbols-dynamic/core": ">=0.1.0 <2.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@material-symbols-dynamic/core": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@material-symbols-dynamic/core": "workspace:*"
+  }
+}

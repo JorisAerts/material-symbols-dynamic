@@ -1,0 +1,3658 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Material Symbols Dynamic</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <!-- Browser chrome tint, --surface-container per scheme (Safari 15–18, Chrome on Android) -->
+    <meta name="theme-color" data-scheme="light" media="(prefers-color-scheme: light)" content="#eaeef3" />
+    <meta name="theme-color" data-scheme="dark" media="(prefers-color-scheme: dark)" content="#1d2023" />
+    <script>
+      // A forced theme keeps only its own theme-color in play; 'system' follows the OS again
+      function syncThemeColor(theme) {
+        for (const meta of document.querySelectorAll('meta[name=theme-color]')) {
+          const scheme = meta.dataset.scheme;
+          meta.media = theme === scheme ? 'all' : theme === 'system' ? `(prefers-color-scheme: ${scheme})` : 'not all';
+        }
+      }
+      try {
+        const t = localStorage.getItem('playground-theme');
+        if (t === 'light' || t === 'dark') {
+          document.documentElement.dataset.theme = t;
+          syncThemeColor(t);
+        }
+        if (localStorage.getItem('playground-preview') === 'hidden')
+          document.documentElement.classList.add('insp-hidden');
+      } catch {}
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..600&family=Roboto+Mono&display=swap"
+    />
+    <style>
+      /* Material Design 3 colour roles. Tonal palettes from a blue seed (#105eb1, hue 255), teal tertiary;
+         tone = L*, standard M3 tone mapping: light-dark(light scheme, dark scheme). */
+      :root {
+        color-scheme: light dark;
+        --primary: light-dark(#105eb1, #a0c9ff);
+        --on-primary: light-dark(#ffffff, #003063);
+        --primary-container: light-dark(#d0e4ff, #00468c);
+        --on-primary-container: light-dark(#001b3e, #d0e4ff);
+        --secondary: light-dark(#4d6078, #b3c8e4);
+        --secondary-container: light-dark(#d0e4ff, #36485f);
+        --on-secondary-container: light-dark(#0c1c30, #d0e4ff);
+        --tertiary: light-dark(#006a6a, #7dd5d4);
+        --tertiary-container: light-dark(#99f1f1, #004f50);
+        --on-tertiary-container: light-dark(#002020, #99f1f1);
+        --error: light-dark(#b91c1e, #ffb4aa);
+        --surface: light-dark(#f6faff, #111417);
+        --surface-container-lowest: light-dark(#ffffff, #0c0e12);
+        --surface-container-low: light-dark(#f0f4f9, #191c1f);
+        --surface-container: light-dark(#eaeef3, #1d2023);
+        --surface-container-high: light-dark(#e5e8ee, #272a2e);
+        --surface-container-highest: light-dark(#dfe3e8, #323539);
+        --on-surface: light-dark(#191c1f, #dfe3e8);
+        --on-surface-variant: light-dark(#404752, #bec7d4);
+        --outline: light-dark(#6f7883, #89919d);
+        --outline-variant: light-dark(#bec7d4, #404752);
+        --inverse-surface: light-dark(#2e3134, #dfe3e8);
+        --inverse-on-surface: light-dark(#edf1f6, #2e3134);
+        /* Elevation: tonal surfaces first, shadows only for things that float */
+        --level-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+        --level-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+        --level-3: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
+        --code-com: light-dark(#5a636e, #8b949e);
+        --code-str: light-dark(#0a6b3d, #7ee0a3);
+        --code-kw: light-dark(#b3193a, #ffb1c1);
+        --code-tag: light-dark(#0550ae, #a0c9ff);
+        --code-attr: light-dark(#7d4000, #f0b866);
+        --code-type: light-dark(#006a6a, #7dd5d4);
+        --code-fn: light-dark(#1d6f5c, #8fd6b8);
+        --code-num: light-dark(#a04a00, #ffb77c);
+        /* Type scale */
+        --sans: 'Roboto Flex', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        --mono: 'Roboto Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --headline-small: 400 24px/32px var(--sans);
+        --title-large: 400 22px/28px var(--sans);
+        --title-medium: 500 16px/24px var(--sans);
+        --title-small: 500 14px/20px var(--sans);
+        --body-large: 400 16px/24px var(--sans);
+        --body-medium: 400 14px/20px var(--sans);
+        --body-small: 400 12px/16px var(--sans);
+        --label-large: 500 14px/20px var(--sans);
+        --label-medium: 500 12px/16px var(--sans);
+        --label-small: 500 11px/16px var(--sans);
+        /* Shape scale */
+        --xs: 4px;
+        --sm: 8px;
+        --md: 12px;
+        --lg: 16px;
+        --xl: 28px;
+        --full: 999px;
+        /* Motion */
+        --standard: cubic-bezier(0.2, 0, 0, 1);
+        --emphasized-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+        --emphasized-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+        --short: 100ms;
+        --short4: 200ms;
+        --medium: 300ms;
+        --medium4: 400ms;
+        --rail-w: 280px;
+        --insp-w: 384px;
+        /* Pickers: a soft well, and a primary tint with a hairline for the selection */
+        --well: color-mix(in srgb, var(--on-surface) 6%, transparent);
+        --sel: color-mix(in srgb, var(--primary) 14%, transparent);
+        --sel-line: color-mix(in srgb, var(--primary) 40%, transparent);
+        --on-sel: light-dark(#0b4a8f, #d0e4ff);
+      }
+      :root[data-theme='light'] {
+        color-scheme: light;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+      }
+      @media (min-width: 1400px) {
+        :root {
+          --insp-w: 416px;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font: var(--body-medium);
+        letter-spacing: 0.01em;
+        background: var(--surface-container);
+        color: var(--on-surface);
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+        scrollbar-color: var(--outline-variant) transparent;
+      }
+      :focus-visible {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      i {
+        display: grid;
+        place-items: center;
+        flex: none;
+        font-style: normal;
+      }
+      /* UI icons reserve their box before the SVG arrives */
+      [data-ui] {
+        width: 20px;
+        height: 20px;
+      }
+      [data-size='24'] {
+        width: 24px;
+        height: 24px;
+      }
+      [data-size='18'] {
+        width: 18px;
+        height: 18px;
+      }
+      [data-size='14'] {
+        width: 14px;
+        height: 14px;
+      }
+
+      /* App shell: full viewport, capped on ultra-wide screens */
+      /* Sticky, full width and painted: Safari 26+ tints its toolbar from a viewport-pinned
+         element at the top edge (it ignores theme-color) */
+      .shell {
+        position: sticky;
+        top: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1840px);
+        justify-content: center;
+        height: 100dvh;
+        background-color: var(--surface-container);
+        overflow: hidden;
+      }
+      /* Top app bar */
+      .bar {
+        display: grid;
+        grid-template-columns: var(--rail-w) minmax(0, 1fr) auto;
+        gap: 0 16px;
+        align-items: center;
+        height: 64px;
+        padding-right: 12px;
+      }
+      /* Sized to fit the rail's width; may borrow most of the gap before the search */
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-width: 0;
+        margin-right: -4px;
+        padding: 0 0 0 20px;
+      }
+      .logo {
+        width: 36px;
+        height: 36px;
+      }
+      .brand h1 {
+        font: var(--title-large);
+        font-size: 18px;
+        letter-spacing: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand h1 span {
+        color: var(--primary);
+        font-weight: 500;
+      }
+      /* Pulled left to start on the grid pane's edge (the panes' gap is 8px narrower than the bar's) */
+      .bar-search {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        min-width: 0;
+        max-width: 720px;
+        margin-left: -8px;
+      }
+      .bar-actions {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+      }
+      .bar-actions .seg {
+        margin: 0 4px;
+      }
+
+      /* State layers: hover 8%, focus 10%, pressed 12% of the content colour; ripples are clipped to the shape */
+      .btn,
+      .icon-btn,
+      .chip {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn::before,
+      .icon-btn::before,
+      .chip::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity var(--short4) var(--standard);
+      }
+      .btn:hover::before,
+      .icon-btn:hover::before,
+      .chip:hover::before {
+        opacity: 0.08;
+      }
+      .btn:focus-visible::before,
+      .icon-btn:focus-visible::before,
+      .chip:focus-visible::before {
+        opacity: 0.1;
+      }
+      .btn:active::before,
+      .icon-btn:active::before,
+      .chip:active::before {
+        opacity: 0.12;
+      }
+      .ripple {
+        position: absolute;
+        left: var(--rx);
+        top: var(--ry);
+        width: var(--rs);
+        height: var(--rs);
+        margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0;
+        pointer-events: none;
+        animation: ripple 500ms var(--standard);
+      }
+      @keyframes ripple {
+        from {
+          transform: scale(0.1);
+          opacity: 0.12;
+        }
+        50% {
+          opacity: 0.12;
+        }
+        to {
+          transform: none;
+          opacity: 0;
+        }
+      }
+
+      /* Icon buttons */
+      .icon-btn {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 0;
+        border-radius: var(--full);
+        background: none;
+        color: var(--on-surface-variant);
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .ctl-toggle[aria-expanded='true'] {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      /* Common buttons: filled, tonal, outlined */
+      .btn {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        height: 40px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: var(--full);
+        background: none;
+        color: var(--primary);
+        font: var(--label-large);
+        letter-spacing: 0.1px;
+        text-decoration: none;
+        white-space: nowrap;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard),
+          box-shadow var(--short4) var(--standard);
+      }
+      .btn:has(> i) {
+        padding: 0 20px 0 14px;
+      }
+      .btn.filled,
+      .btn[aria-pressed='true'] {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .btn.filled:hover {
+        box-shadow: var(--level-1);
+      }
+      .btn.tonal {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .btn.outlined {
+        box-shadow: inset 0 0 0 1px var(--outline-variant);
+        color: var(--on-surface-variant);
+      }
+      .btn:disabled {
+        background: none;
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--on-surface) 12%, transparent);
+        color: color-mix(in srgb, var(--on-surface) 38%, transparent);
+        cursor: default;
+      }
+      .btn:disabled::before {
+        display: none;
+      }
+      .icon-btn.done {
+        color: var(--tertiary);
+      }
+      .btn.failed,
+      .icon-btn.failed {
+        color: var(--error);
+      }
+
+      /* Segmented buttons on radio inputs: native keyboard + screen reader support */
+      .seg {
+        display: flex;
+        margin: 0;
+        padding: 0;
+        border: 1px solid var(--outline);
+        border-radius: var(--full);
+      }
+      .seg label {
+        position: relative;
+        display: flex;
+        flex: 1;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        height: 40px;
+        overflow: hidden;
+        color: var(--on-surface);
+        font: var(--label-large);
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .seg label + label {
+        box-shadow: inset 1px 0 0 var(--outline);
+      }
+      .seg label:first-of-type {
+        border-radius: var(--full) 0 0 var(--full);
+      }
+      .seg label:last-of-type {
+        border-radius: 0 var(--full) var(--full) 0;
+      }
+      .seg label:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+      }
+      .seg input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .seg label:has(input:checked) {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .seg label:has(input:checked):hover {
+        background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+      }
+      .seg label:has(input:focus-visible) {
+        outline: 3px solid var(--secondary);
+        outline-offset: -3px;
+        z-index: 1;
+      }
+      .seg i {
+        pointer-events: none;
+      }
+      /* Style picker: three tiles in a well; the selection slides between them (--i comes from :has) */
+      .style-pick {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 4px;
+        border-radius: var(--lg);
+        background: var(--well);
+        --i: 0;
+      }
+      .style-pick:has(label:nth-of-type(2) input:checked) {
+        --i: 1;
+      }
+      .style-pick:has(label:nth-of-type(3) input:checked) {
+        --i: 2;
+      }
+      .style-pick::before {
+        content: '';
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 4px;
+        width: calc((100% - 8px) / 3);
+        border-radius: var(--md);
+        background: var(--sel);
+        box-shadow: inset 0 0 0 1px var(--sel-line);
+        transform: translateX(calc(var(--i) * 100%));
+        transition: transform var(--medium) var(--emphasized-decel);
+      }
+      .style-pick label {
+        position: relative;
+        display: grid;
+        justify-items: center;
+        gap: 2px;
+        padding: 8px 0 6px;
+        border-radius: var(--md);
+        overflow: hidden;
+        color: var(--on-surface-variant);
+        font: var(--label-medium);
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .style-pick label:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
+      }
+      .style-pick input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .style-pick label:has(input:checked) {
+        color: var(--on-sel);
+      }
+      .style-pick label:has(input:focus-visible) {
+        outline: 3px solid var(--secondary);
+        outline-offset: -3px;
+      }
+      .style-pick i {
+        width: 28px;
+        height: 28px;
+        pointer-events: none;
+      }
+
+      /* Search bar with autocomplete */
+      .search {
+        position: relative;
+        display: flex;
+        flex: 1;
+        gap: 12px;
+        align-items: center;
+        min-width: 0;
+        height: 48px;
+        padding: 0 16px;
+        border-radius: var(--full);
+        background: var(--surface-container-highest);
+        color: var(--on-surface-variant);
+        cursor: text;
+        transition: background-color var(--short4) var(--standard);
+      }
+      .search:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, var(--surface-container-highest));
+      }
+      .search:has(input:focus) {
+        background: var(--surface-container-lowest);
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+      }
+      .search input {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        outline: 0;
+        background: none;
+        color: var(--on-surface);
+        font: var(--body-large);
+      }
+      .search input::placeholder {
+        color: var(--on-surface-variant);
+        opacity: 1;
+      }
+      .search input::-webkit-search-cancel-button {
+        cursor: pointer;
+      }
+      kbd {
+        padding: 2px 6px;
+        border-radius: var(--xs);
+        box-shadow: inset 0 0 0 1px var(--outline-variant);
+        color: var(--on-surface-variant);
+        font: var(--label-small);
+      }
+      /* Sort order, inside the search bar after a divider, as on fonts.google.com/icons */
+      .search .sort-pick {
+        align-self: stretch;
+        margin-right: -12px;
+        padding-left: 12px;
+        cursor: default;
+      }
+      .search .sort-pick::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        width: 1px;
+        height: 24px;
+        background: var(--outline);
+      }
+      .search .sort-pick select {
+        height: 40px;
+        margin: auto 0;
+        box-shadow: none;
+        border-radius: var(--full);
+        padding-left: 12px;
+      }
+      /* Focus ring inside the pill, matching the focused search field's */
+      .search .sort-pick select:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: -2px;
+      }
+      .search .sort-pick .sort-icon {
+        display: none;
+      }
+      @media (max-width: 899px) {
+        /* Phones: just the sort icon; the native picker still opens over it */
+        .search .sort-pick select {
+          width: 40px;
+          padding: 0;
+          color: transparent;
+        }
+        .search .sort-pick > i:last-child {
+          display: none;
+        }
+        .search .sort-pick .sort-icon {
+          position: absolute;
+          left: 20px;
+          display: grid;
+          pointer-events: none;
+        }
+      }
+      .search:has(input:focus) > kbd,
+      .search:has(input:not(:placeholder-shown)) > kbd {
+        display: none;
+      }
+      /* Menu */
+      @keyframes menu-in {
+        from {
+          opacity: 0;
+          transform: scaleY(0.9);
+        }
+      }
+      .suggest {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        margin: 0;
+        padding: 8px 0;
+        list-style: none;
+        background: var(--surface-container);
+        border-radius: var(--lg);
+        box-shadow: var(--level-2);
+        cursor: default;
+        transform-origin: top;
+        animation: menu-in var(--short4) var(--emphasized-decel);
+        overflow: hidden;
+      }
+      .suggest li {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        height: 44px;
+        padding: 0 16px;
+        color: var(--on-surface-variant);
+        font: var(--body-large);
+      }
+      .suggest li[aria-selected='true'] {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+        color: var(--on-surface);
+      }
+      .suggest li > i {
+        width: 24px;
+        height: 24px;
+      }
+      .suggest li.icon > i {
+        color: var(--on-surface);
+      }
+      .suggest .label {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      /* typed part stays quiet, the completion stands out */
+      .suggest .label b {
+        font-weight: 500;
+        color: var(--on-surface);
+      }
+      .suggest small {
+        font: var(--body-small);
+        font-variant-numeric: tabular-nums;
+      }
+      .suggest kbd {
+        display: none;
+      }
+      @media (hover: hover) {
+        .suggest li[aria-selected='true'] kbd {
+          display: inline-block;
+        }
+      }
+
+      /* Three panes: controls side sheet, icon grid, detail side sheet */
+      .app {
+        display: grid;
+        grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--insp-w);
+        gap: 8px;
+        min-height: 0;
+        padding: 0 8px 8px 0;
+        overflow-x: clip;
+        transition:
+          grid-template-columns var(--short4) var(--standard),
+          padding var(--short4) var(--standard);
+      }
+      /* Hidden: the detail track closes to nothing (its gap stands in for the edge padding)
+         and the sheet, keeping its width, slides out past the edge */
+      .insp-hidden .app {
+        grid-template-columns: var(--rail-w) minmax(0, 1fr) 0px;
+        padding-right: 0;
+      }
+      .insp-hidden .inspector {
+        visibility: hidden;
+        transition: visibility 0s var(--short4);
+      }
+      .pane {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+      .pane > * {
+        flex-shrink: 0;
+      }
+      .pane-head {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        min-height: 40px;
+      }
+      .pane-head h2 {
+        flex: 1;
+        min-width: 0;
+        font: var(--title-medium);
+      }
+      .pane-close,
+      .ctl-toggle {
+        display: none;
+      }
+
+      /* Controls */
+      .controls {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        padding: 4px 16px 12px 20px;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+      }
+      .field-head {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        font: var(--title-small);
+      }
+      .legend {
+        padding: 0;
+        font: var(--title-small);
+      }
+      .group {
+        display: grid;
+        gap: 8px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+      }
+      /* Axis value: reads as text, edits as a field */
+      .num {
+        width: 52px;
+        height: 24px;
+        margin-right: -6px;
+        padding: 0 6px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--on-surface-variant);
+        font: var(--label-large);
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        cursor: text;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .changed .num {
+        color: var(--primary);
+      }
+      .num:hover {
+        background: var(--well);
+      }
+      .num:focus {
+        outline: 0;
+        background: var(--surface-container-lowest);
+        box-shadow: inset 0 0 0 2px var(--primary);
+        color: var(--on-surface);
+      }
+      .scale {
+        display: flex;
+        justify-content: space-between;
+        margin-top: -4px;
+        color: color-mix(in srgb, var(--on-surface-variant) 72%, transparent);
+        font: var(--label-small);
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+      /* Slider: 4px track, round thumb with a state-layer halo. --p (0..1) is set from JS, --d (0..1) is
+         the default; --x is the thumb's centre. The track is one gradient: moving the thumb is paint only. */
+      .slider {
+        position: relative;
+        height: 32px;
+        --p: 0.5;
+        --d: 0;
+        --x: calc(var(--p) * (100% - 16px) + 8px);
+      }
+      .slider::before,
+      .slider::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+      }
+      .slider::before {
+        inset: 14px 0;
+        border-radius: 2px;
+        background: linear-gradient(90deg, var(--primary) var(--x), var(--track) 0);
+        --track: color-mix(in srgb, var(--on-surface) 14%, transparent);
+      }
+      /* Tick at a default that isn't the minimum, once the thumb has left it (double-click resets) */
+      .slider::after {
+        left: calc(var(--d) * (100% - 16px) + 7px);
+        top: 22px;
+        width: 2px;
+        height: 4px;
+        border-radius: 1px;
+        background: var(--outline);
+        opacity: 0;
+        transition: opacity var(--short4) var(--standard);
+      }
+      .changed .ticked::after {
+        opacity: 0.8;
+      }
+      input[type='range'] {
+        -webkit-appearance: none;
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        background: none;
+        cursor: pointer;
+        touch-action: pan-y;
+      }
+      input[type='range']::-webkit-slider-runnable-track {
+        height: 32px;
+        background: none;
+      }
+      input[type='range']::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        margin-top: 8px;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 12%, transparent);
+        transition: box-shadow var(--short4) var(--standard);
+      }
+      input[type='range']::-moz-range-track {
+        height: 32px;
+        background: none;
+      }
+      input[type='range']::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border: 0;
+        border-radius: 50%;
+        background: var(--primary);
+        box-shadow: 0 0 0 0 color-mix(in srgb, var(--primary) 12%, transparent);
+        transition: box-shadow var(--short4) var(--standard);
+      }
+      input[type='range']:hover::-webkit-slider-thumb {
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 12%, transparent);
+      }
+      input[type='range']:hover::-moz-range-thumb {
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--primary) 12%, transparent);
+      }
+      input[type='range']:active::-webkit-slider-thumb,
+      input[type='range']:focus-visible::-webkit-slider-thumb {
+        box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 20%, transparent);
+      }
+      input[type='range']:active::-moz-range-thumb,
+      input[type='range']:focus-visible::-moz-range-thumb {
+        box-shadow: 0 0 0 10px color-mix(in srgb, var(--primary) 20%, transparent);
+      }
+      input[type='range']:focus-visible {
+        outline: none;
+      }
+      /* Keyboard focus: a ring around the thumb (WCAG 2.4.7) */
+      input[type='range']:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+      input[type='range']:focus-visible::-moz-range-thumb {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      .row .btn {
+        flex: 1;
+      }
+      .legal {
+        display: grid;
+        gap: 4px;
+        margin-top: auto;
+        padding-top: 16px;
+        border-top: 1px solid var(--outline-variant);
+        color: var(--on-surface-variant);
+        font: var(--body-small);
+      }
+      .legal a {
+        color: var(--primary);
+        text-underline-offset: 2px;
+        text-decoration-color: transparent;
+      }
+      .legal a:hover {
+        text-decoration-color: currentColor;
+      }
+      a.ext {
+        display: inline-flex;
+        gap: 2px;
+        align-items: center;
+      }
+      .ext-icon {
+        display: inline-grid;
+      }
+
+      /* Icon grid: windowed, only the rows on screen are in the DOM */
+      .browse {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        min-width: 0;
+        min-height: 0;
+        border-radius: var(--lg);
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .toolbar {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        height: 44px;
+        padding: 0 20px;
+        border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
+        color: var(--on-surface-variant);
+        font: var(--body-medium);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .toolbar strong {
+        color: var(--on-surface);
+        font-weight: 500;
+      }
+      .toolbar .stats {
+        margin-left: auto;
+      }
+      /* A narrow grid (both panes open) scrolls the toolbar sideways and drops the render stats */
+      .toolbar {
+        container-type: inline-size;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      @container (max-width: 560px) {
+        .toolbar .stats {
+          display: none;
+        }
+      }
+      /* Category filter and sort order: native selects styled as chips */
+      .filters {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .pick {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+      .pick select {
+        appearance: none;
+        height: 32px;
+        padding: 0 30px 0 12px;
+        border: 0;
+        border-radius: var(--sm);
+        box-shadow: inset 0 0 0 1px var(--outline-variant);
+        background: none;
+        color: var(--on-surface-variant);
+        font: var(--label-large);
+        letter-spacing: 0.1px;
+        cursor: pointer;
+        transition: background-color var(--short4) var(--standard);
+      }
+      .pick select:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+      }
+      .pick select:focus-visible {
+        outline: 3px solid var(--secondary);
+        outline-offset: 2px;
+      }
+      .pick select.on {
+        box-shadow: none;
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .pick select option {
+        background: var(--surface-container);
+        color: var(--on-surface);
+      }
+      .pick > i {
+        position: absolute;
+        right: 6px;
+        display: grid;
+        color: var(--on-surface-variant);
+        pointer-events: none;
+      }
+      .stats {
+        font: var(--body-small);
+        font-variant-numeric: tabular-nums;
+        min-width: 0;
+        white-space: pre;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .scroller {
+        padding: 12px;
+        overflow-y: scroll;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        contain: strict;
+      }
+      .grid {
+        position: relative;
+        contain: layout style;
+      }
+      .cell {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        justify-items: center;
+        align-items: center;
+        gap: 6px;
+        height: 120px;
+        padding: 18px 4px 14px;
+        border: 0;
+        border-radius: var(--md);
+        background: none;
+        color: var(--on-surface);
+        font: var(--label-small);
+        letter-spacing: 0.1px;
+        cursor: pointer;
+        contain: strict;
+        -webkit-tap-highlight-color: transparent;
+        transition: background-color var(--short) var(--standard);
+      }
+      .cell i {
+        width: 40px;
+        height: 40px;
+        transition: transform var(--short) var(--standard);
+      }
+      .cell:active i {
+        transform: scale(0.92);
+      }
+      .cell:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+      }
+      .cell:focus-visible {
+        outline-offset: -3px;
+        background: color-mix(in srgb, var(--on-surface) 10%, transparent);
+      }
+      @keyframes icon-in {
+        from {
+          opacity: 0;
+        }
+      }
+      .cell i.fresh svg {
+        animation: icon-in 0.18s ease-out both;
+      }
+      /* Up to two lines, in a fixed two-line box so the icons of a row stay level */
+      .cell span {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        max-width: 100%;
+        height: 32px;
+        overflow: hidden;
+        color: var(--on-surface-variant);
+        overflow-wrap: anywhere;
+      }
+      .cell[aria-selected='true'] {
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .cell[aria-selected='true']:hover {
+        background: color-mix(in srgb, var(--on-secondary-container) 8%, var(--secondary-container));
+      }
+      .cell[aria-selected='true'] span {
+        color: var(--on-secondary-container);
+      }
+      /* Empty states: an icon, the query echoed back, near misses and a way out */
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+      }
+      .empty {
+        animation: rise var(--medium) var(--emphasized-decel) both;
+        display: grid;
+        justify-items: center;
+        gap: 16px;
+        padding: 72px 16px;
+        color: var(--on-surface-variant);
+        text-align: center;
+      }
+      .empty > i {
+        width: 80px;
+        height: 80px;
+        border-radius: var(--xl);
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+      }
+      .empty p {
+        color: var(--on-surface);
+        font: var(--title-large);
+        overflow-wrap: anywhere;
+      }
+      .empty small {
+        font: var(--body-medium);
+      }
+      .empty .alts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+      }
+
+      /* Suggestion chips */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        height: 32px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: var(--sm);
+        box-shadow: inset 0 0 0 1px var(--outline-variant);
+        background: none;
+        color: var(--on-surface-variant);
+        font: var(--label-large);
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+      }
+
+      /* Example picker: one scrolling row of tabs per framework family, edges fade where more is hidden */
+      @property --fade-l {
+        syntax: '<length>';
+        inherits: false;
+        initial-value: 0px;
+      }
+      @property --fade-r {
+        syntax: '<length>';
+        inherits: false;
+        initial-value: 0px;
+      }
+      .target {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
+        justify-items: start;
+      }
+      .tabs-wrap {
+        width: 100%;
+        box-shadow: inset 0 -1px 0 var(--outline-variant);
+      }
+      .tabs {
+        position: relative;
+        display: flex;
+        overflow-x: auto;
+        scrollbar-width: none;
+        overscroll-behavior-x: contain;
+        mask-image: linear-gradient(
+          90deg,
+          transparent,
+          #000 var(--fade-l),
+          #000 calc(100% - var(--fade-r)),
+          transparent
+        );
+        transition:
+          --fade-l var(--short4) var(--standard),
+          --fade-r var(--short4) var(--standard);
+      }
+      .tabs.more-l {
+        --fade-l: 32px;
+      }
+      .tabs.more-r {
+        --fade-r: 32px;
+      }
+      .tab {
+        position: relative;
+        display: grid;
+        flex: none;
+        place-items: center;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: var(--sm) var(--sm) 0 0;
+        overflow: hidden;
+        color: var(--on-surface-variant);
+        font: var(--label-large);
+        letter-spacing: 0.1px;
+        white-space: nowrap;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .tab:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+        color: var(--on-surface);
+      }
+      .tab input,
+      .pill-seg input {
+        position: absolute;
+        inset: 0;
+        margin: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .tab:has(input:checked) {
+        color: var(--primary);
+      }
+      .tab:has(input:focus-visible),
+      .pill-seg label:has(input:focus-visible) {
+        outline: 3px solid var(--secondary);
+        outline-offset: -3px;
+      }
+      /* Active indicator; --l and --w are measured from the checked tab */
+      .tab-ink {
+        position: absolute;
+        bottom: 0;
+        left: calc(var(--l, 0px) + 12px);
+        width: calc(var(--w, 0px) - 24px);
+        height: 3px;
+        border-radius: 3px 3px 0 0;
+        background: var(--primary);
+        pointer-events: none;
+        transition:
+          left var(--medium) var(--emphasized-decel),
+          width var(--medium) var(--emphasized-decel);
+      }
+      /* Variant toggle for families with more than one target: the style picker's well, pill sized */
+      .pill-seg {
+        display: inline-flex;
+        margin: 0;
+        padding: 2px;
+        border: 0;
+        border-radius: var(--full);
+        background: var(--well);
+      }
+      .pill-seg label {
+        position: relative;
+        display: grid;
+        place-items: center;
+        height: 28px;
+        padding: 0 12px;
+        border-radius: var(--full);
+        color: var(--on-surface-variant);
+        font: var(--label-medium);
+        letter-spacing: 0.3px;
+        cursor: pointer;
+        transition:
+          background-color var(--short4) var(--standard),
+          color var(--short4) var(--standard);
+      }
+      .pill-seg label:hover {
+        color: var(--on-surface);
+      }
+      .pill-seg label:has(input:checked) {
+        background: var(--sel);
+        box-shadow: inset 0 0 0 1px var(--sel-line);
+        color: var(--on-sel);
+      }
+
+      /* Detail side sheet */
+      .inspector {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: var(--insp-w);
+        padding: 12px 16px 24px 20px;
+        border-radius: var(--lg);
+        background: var(--surface);
+      }
+      .inspector .pane-head h2 {
+        overflow: hidden;
+        font: var(--title-large);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .badge {
+        margin-right: 4px;
+        padding: 4px 10px;
+        border-radius: var(--sm);
+        background: var(--tertiary-container);
+        color: var(--on-tertiary-container);
+        font: var(--label-medium);
+        letter-spacing: 0.3px;
+        text-transform: capitalize;
+      }
+      /* Filled card */
+      .stage {
+        display: grid;
+        border-radius: var(--xl);
+        background: var(--surface-container-low)
+          radial-gradient(color-mix(in srgb, var(--outline-variant) 70%, transparent) 1px, transparent 1px) 50% 50% /
+          16px 16px;
+        overflow: hidden;
+      }
+      .hero {
+        display: grid;
+        place-items: center;
+        min-height: 232px;
+        color: var(--on-surface);
+      }
+      .hero svg {
+        width: 184px;
+        height: 184px;
+      }
+      .sizes {
+        display: flex;
+        gap: 24px;
+        align-items: end;
+        justify-content: center;
+        min-height: 92px; /* reserved before the icon arrives */
+        padding: 12px;
+        background: var(--surface-container);
+      }
+      .sizes figure {
+        display: grid;
+        justify-items: center;
+        gap: 4px;
+        margin: 0;
+        color: var(--on-surface);
+      }
+      .sizes figcaption {
+        color: var(--on-surface-variant);
+        font: var(--label-small);
+      }
+      /* Category, popularity rank and the tags that also find the icon */
+      .hero-meta {
+        display: grid;
+        gap: 10px;
+        color: var(--on-surface-variant);
+        font: var(--body-medium);
+      }
+      .hero-meta p {
+        margin: 0;
+      }
+      .hero-meta .link {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--primary);
+        font: inherit;
+        cursor: pointer;
+      }
+      .hero-meta .link:hover {
+        text-decoration: underline;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .tags .chip {
+        height: 28px;
+        padding: 0 10px;
+        font: var(--label-medium);
+      }
+      .tags .more {
+        color: var(--primary);
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .actions .btn {
+        padding: 0 12px 0 8px;
+      }
+      code {
+        font: 12.5px/20px var(--mono);
+        letter-spacing: 0;
+        color: var(--on-surface-variant);
+        overflow-wrap: anywhere;
+      }
+      .codebox {
+        position: relative;
+        border-radius: var(--md);
+        background: var(--surface-container);
+      }
+      .codebox pre {
+        margin: 0;
+        border-radius: var(--md);
+        overflow-x: auto;
+        scrollbar-width: thin;
+        /* long lines fade out under the copy button; the code's own padding clears it at the scroll end */
+        mask-image: linear-gradient(to left, transparent 40px, #000 64px);
+      }
+      /* The code block is as wide as its longest line, padding included: nothing hides under the copy button */
+      .codebox code {
+        display: block;
+        min-height: 44px;
+        padding: 12px 52px 12px 16px;
+        color: var(--on-surface);
+      }
+      .codebox pre code {
+        width: max-content;
+        min-width: 100%;
+        white-space: pre;
+        overflow-wrap: normal;
+      }
+      .codebox > code {
+        min-height: 64px;
+      }
+      .codebox pre:focus-visible {
+        outline-offset: -3px;
+      }
+      .codebox .icon-btn {
+        position: absolute;
+        top: 2px;
+        right: 4px;
+      }
+      .usage {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--outline-variant);
+        scroll-margin-top: 8px;
+      }
+      .usage header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .usage h3 {
+        font: var(--title-medium);
+      }
+      .usage h3 small {
+        margin-left: 6px;
+        color: var(--on-surface-variant);
+        font: var(--body-small);
+      }
+      /* At least 12 lines so switching targets doesn't make the box jump */
+      .usage #example {
+        min-height: calc(12 * 20px + 24px);
+      }
+      .usage.wrap pre code {
+        width: auto;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      .usage .note {
+        color: var(--on-surface-variant);
+        font: var(--body-small);
+        overflow-wrap: anywhere;
+      }
+      /* Package names in the install command link to their source, without looking like links */
+      .usage a.pkg {
+        color: inherit;
+        text-decoration: none;
+        border-radius: 2px;
+      }
+      .usage a.pkg:hover {
+        text-decoration: underline;
+      }
+      .switch {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--on-surface-variant);
+        font: var(--body-medium);
+        cursor: pointer;
+      }
+      .switch input {
+        -webkit-appearance: none;
+        appearance: none;
+        position: relative;
+        flex: none;
+        width: 52px;
+        height: 32px;
+        margin: 0;
+        border: 2px solid var(--outline);
+        border-radius: var(--full);
+        background: var(--surface-container-highest);
+        cursor: pointer;
+        transition:
+          background-color var(--short4) var(--standard),
+          border-color var(--short4) var(--standard);
+      }
+      .switch input::before {
+        content: '';
+        position: absolute;
+        left: 6px;
+        top: 6px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--outline);
+        transition:
+          transform var(--medium) var(--emphasized-decel),
+          background-color var(--short4) var(--standard);
+      }
+      .switch input:active::before {
+        transform: scale(1.75);
+      }
+      .switch input:checked {
+        border-color: var(--primary);
+        background: var(--primary);
+      }
+      .switch input:checked::before {
+        background: var(--on-primary);
+        transform: translateX(20px) scale(1.5);
+      }
+      .switch input:checked:active::before {
+        transform: translateX(20px) scale(1.75);
+      }
+      /* Syntax colours (>= 4.5:1 on the code background in both themes) */
+      .tk-com {
+        color: var(--code-com);
+      }
+      .tk-str {
+        color: var(--code-str);
+      }
+      .tk-kw {
+        color: var(--code-kw);
+      }
+      .tk-tag {
+        color: var(--code-tag);
+      }
+      .tk-attr {
+        color: var(--code-attr);
+      }
+      .tk-type {
+        color: var(--code-type);
+      }
+      .tk-fn {
+        color: var(--code-fn);
+      }
+      .tk-num {
+        color: var(--code-num);
+      }
+
+      /* Medium: tighter side sheets; the detail sheet opens on demand and pushes the grid aside */
+      @media (max-width: 1099px) {
+        :root {
+          --rail-w: 272px;
+          --insp-w: 336px;
+        }
+        .brand {
+          padding-left: 16px;
+        }
+        .controls {
+          padding-left: 16px;
+          padding-right: 8px;
+        }
+        .app,
+        .insp-hidden .app {
+          grid-template-columns: var(--rail-w) minmax(0, 1fr) 0px;
+          padding-right: 0;
+        }
+        .insp-open .app {
+          grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--insp-w);
+          padding-right: 8px;
+        }
+        .inspector,
+        .insp-hidden .inspector {
+          visibility: hidden;
+          padding-left: 16px;
+          transition: visibility 0s var(--short4);
+        }
+        .insp-open .inspector {
+          visibility: visible;
+          transition: none;
+        }
+        .inspector .pane-close {
+          display: grid;
+        }
+        .hero {
+          min-height: 200px;
+        }
+        .hero svg {
+          width: 152px;
+          height: 152px;
+        }
+        .actions .btn {
+          gap: 4px;
+          padding: 0 8px 0 4px;
+        }
+      }
+      /* Narrow: both side sheets become bottom sheets, the grid stays usable above them */
+      @media (max-width: 899px) {
+        .bar {
+          grid-template-columns: minmax(0, 1fr) auto;
+          gap: 4px 12px;
+          height: auto;
+          padding: 8px 8px 8px 12px;
+        }
+        .brand {
+          margin-right: 0;
+          padding: 0 4px;
+        }
+        .logo {
+          width: 32px;
+          height: 32px;
+        }
+        .bar-search {
+          grid-row: 2;
+          grid-column: 1 / -1;
+          max-width: none;
+          margin-left: -4px;
+          padding-right: 4px;
+        }
+        .pane-close,
+        .ctl-toggle {
+          display: grid;
+        }
+        .ctl-toggle {
+          width: 48px;
+          height: 48px;
+          background: var(--surface-container-highest);
+        }
+        .bar-actions .toggles,
+        .bar-actions .repo {
+          display: none;
+        }
+        .app,
+        .insp-hidden .app,
+        .insp-open .app {
+          grid-template-columns: minmax(0, 1fr);
+          padding: 0 8px;
+        }
+        .browse {
+          border-radius: var(--lg) var(--lg) 0 0;
+        }
+        .controls,
+        .inspector,
+        .insp-hidden .inspector {
+          position: absolute;
+          z-index: 5;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          display: flex;
+          width: auto;
+          max-width: 640px;
+          max-height: 78%;
+          margin: 0 auto;
+          padding: 0 16px 24px;
+          border-radius: var(--xl) var(--xl) 0 0;
+          background: var(--surface-container-low);
+          box-shadow: var(--level-3);
+          visibility: hidden;
+          transform: translateY(100%);
+          transition:
+            transform var(--short4) var(--emphasized-accel),
+            visibility 0s var(--short4);
+        }
+        /* drag handle */
+        .controls::before,
+        .inspector::before {
+          content: '';
+          flex: none;
+          align-self: center;
+          width: 32px;
+          height: 4px;
+          margin: 12px 0 -8px;
+          border-radius: 2px;
+          background: var(--outline);
+        }
+        .controls {
+          gap: 16px;
+          max-height: 66%;
+        }
+        .ctl-open .controls,
+        .insp-open .inspector {
+          visibility: visible;
+          transform: none;
+          transition: transform var(--medium4) var(--emphasized-decel);
+        }
+        .codebox,
+        .sizes {
+          background: var(--surface-container-high);
+        }
+        .stage {
+          background-color: var(--surface-container);
+        }
+        .scroller {
+          padding: 8px;
+        }
+        .toolbar {
+          padding: 0 16px;
+          height: 40px;
+        }
+        .toolbar .stats {
+          display: none;
+        }
+        .hero {
+          min-height: 168px;
+        }
+        .hero svg {
+          width: 128px;
+          height: 128px;
+        }
+        .actions .btn {
+          gap: 6px;
+          padding: 0 12px 0 8px;
+        }
+      }
+
+      @media (max-width: 479px) {
+        .brand {
+          gap: 10px;
+        }
+        .brand h1 {
+          font: 500 15px/24px var(--sans);
+        }
+        .bar-actions .seg {
+          margin: 0;
+        }
+        .theme label {
+          min-width: 36px;
+          height: 36px;
+        }
+      }
+
+      /* Theme switch: one cross-fade of the whole page, so every surface changes together */
+      html.theming *,
+      html.theming *::before,
+      html.theming *::after {
+        transition: none !important;
+      }
+      ::view-transition-old(root),
+      ::view-transition-new(root) {
+        animation-duration: var(--medium);
+        animation-timing-function: var(--standard);
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+      /* Plain tooltip (not the native title) */
+      .tooltip {
+        position: fixed;
+        z-index: 30;
+        max-width: 240px;
+        padding: 4px 8px;
+        border-radius: var(--xs);
+        background: var(--inverse-surface);
+        color: var(--inverse-on-surface);
+        font: var(--body-small);
+        opacity: 0;
+        transform: scale(0.9);
+        transition:
+          opacity var(--short) var(--standard),
+          transform var(--short) var(--standard);
+        pointer-events: auto;
+        overflow-wrap: anywhere;
+      }
+      .tooltip.show {
+        opacity: 1;
+        transform: none;
+      }
+      /* Snackbar */
+      .snackbar {
+        position: fixed;
+        z-index: 40;
+        left: 50%;
+        bottom: 24px;
+        display: flex;
+        align-items: center;
+        width: max-content;
+        min-width: min(288px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        min-height: 48px;
+        padding: 12px 16px;
+        border-radius: var(--xs);
+        background: var(--inverse-surface);
+        color: var(--inverse-on-surface);
+        font: var(--body-medium);
+        box-shadow: var(--level-3);
+        pointer-events: none;
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, 16px) scale(0.92);
+        transition:
+          opacity var(--short) var(--emphasized-accel),
+          transform var(--short4) var(--emphasized-accel),
+          visibility 0s var(--short4);
+      }
+      .snackbar.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translate(-50%, 0);
+        transition:
+          opacity var(--short4) var(--standard),
+          transform var(--medium) var(--emphasized-decel);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="bar">
+        <div class="brand">
+          <img class="logo" src="logo.svg" alt="" width="36" height="36" />
+          <h1 data-tooltip="SVG generated on the fly from font deltas, no icon font">
+            Material Symbols <span>Dynamic</span>
+          </h1>
+        </div>
+        <div class="bar-search">
+          <div class="search" id="search-box">
+            <i data-ui="search" data-size="24" aria-hidden="true"></i>
+            <input
+              id="search"
+              type="search"
+              placeholder="Search icons"
+              aria-label="Search icons"
+              aria-describedby="count"
+              aria-keyshortcuts="/ Control+K Meta+K"
+              autocomplete="off"
+              spellcheck="false"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="suggest"
+              aria-expanded="false"
+            />
+            <kbd aria-hidden="true">/</kbd>
+            <label class="pick sort-pick" id="sort-pick" hidden
+              ><i class="sort-icon" data-ui="sort" aria-hidden="true"></i
+              ><select id="sort" aria-label="Sort by">
+                <option value="popular">Sort by: Popularity</option>
+                <option value="name">Sort by: Name</option></select
+              ><i data-ui="arrow_drop_down" aria-hidden="true"></i
+            ></label>
+            <ul class="suggest" id="suggest" role="listbox" aria-label="Suggestions" hidden></ul>
+          </div>
+          <button
+            class="icon-btn ctl-toggle"
+            id="controls-toggle"
+            aria-expanded="false"
+            aria-controls="controls"
+            aria-label="Customize"
+            data-tooltip="Customize"
+          >
+            <i data-ui="tune" data-size="24"></i>
+          </button>
+        </div>
+        <div class="bar-actions">
+          <a
+            class="icon-btn repo"
+            id="repo"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Source on GitHub (opens in a new tab)"
+            data-tooltip="Source on GitHub"
+            ><!-- GitHub mark (Octicons mark-github, MIT) --><svg
+              width="20"
+              height="20"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"
+              /></svg
+          ></a>
+          <fieldset class="seg theme">
+            <legend class="sr-only">Color theme</legend>
+            <label data-tooltip="Light theme"
+              ><input type="radio" name="theme" value="light" aria-label="Light" /><i
+                data-ui="light_mode"
+                data-size="18"
+              ></i
+            ></label>
+            <label data-tooltip="Dark theme"
+              ><input type="radio" name="theme" value="dark" aria-label="Dark" /><i
+                data-ui="dark_mode"
+                data-size="18"
+              ></i
+            ></label>
+            <label data-tooltip="System theme"
+              ><input type="radio" name="theme" value="system" aria-label="System" checked /><i
+                data-ui="contrast"
+                data-size="18"
+              ></i
+            ></label>
+          </fieldset>
+          <button class="icon-btn toggles" id="hero-toggle" aria-expanded="true" aria-controls="inspector"></button>
+        </div>
+      </header>
+      <div class="app">
+        <aside class="pane controls" id="controls" aria-label="Customize">
+          <div class="pane-head">
+            <h2>Customize</h2>
+            <button class="icon-btn pane-close" data-close="ctl" aria-label="Close" data-tooltip="Close">
+              <i data-ui="close" data-size="24"></i>
+            </button>
+          </div>
+          <fieldset class="group">
+            <legend class="legend">Style</legend>
+            <div class="style-pick" id="style">
+              <label><input type="radio" name="style" value="outlined" checked /><i></i>Outlined</label>
+              <label><input type="radio" name="style" value="rounded" /><i></i>Rounded</label>
+              <label><input type="radio" name="style" value="sharp" /><i></i>Sharp</label>
+            </div>
+          </fieldset>
+          <div class="field">
+            <div class="field-head">
+              <label for="fill">Fill</label>
+              <input class="num" id="fill-n" inputmode="decimal" autocomplete="off" aria-label="Fill value" />
+            </div>
+            <div class="slider">
+              <input id="fill" type="range" min="0" max="1" step="0.01" value="0" />
+            </div>
+            <div class="scale" aria-hidden="true"><span>0</span><span>1</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="weight">Weight</label>
+              <input class="num" id="weight-n" inputmode="numeric" autocomplete="off" aria-label="Weight value" />
+            </div>
+            <div class="slider">
+              <input id="weight" type="range" min="100" max="700" step="1" value="400" />
+            </div>
+            <div class="scale" aria-hidden="true"><span>100</span><span>700</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="grade">Grade</label>
+              <input class="num" id="grade-n" inputmode="decimal" autocomplete="off" aria-label="Grade value" />
+            </div>
+            <div class="slider">
+              <input id="grade" type="range" min="-50" max="200" step="1" value="0" />
+            </div>
+            <div class="scale" aria-hidden="true"><span>−50</span><span>200</span></div>
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="opsz">Optical size</label>
+              <input class="num" id="opsz-n" inputmode="numeric" autocomplete="off" aria-label="Optical size value" />
+            </div>
+            <div class="slider">
+              <input id="opsz" type="range" min="20" max="48" step="1" value="24" />
+            </div>
+            <div class="scale" aria-hidden="true"><span>20px</span><span>48px</span></div>
+          </div>
+          <div class="row">
+            <button class="btn tonal" id="animate" aria-pressed="false">
+              <i data-ui="play_arrow" data-size="18"></i><span>Animate</span>
+            </button>
+            <button class="btn outlined" id="reset" disabled><i data-ui="restart_alt" data-size="18"></i>Reset</button>
+          </div>
+          <footer class="legal">
+            <p>
+              © 2026 Joris Aerts · Code licensed under
+              <a
+                href="https://www.apache.org/licenses/LICENSE-2.0"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="ext"
+                >Apache-2.0<i class="ext-icon" data-ui="open_in_new" data-size="14" aria-hidden="true"></i
+                ><span class="sr-only"> (opens in a new tab)</span></a
+              >
+            </p>
+            <p>
+              Icon data derived from
+              <a href="https://fonts.google.com/icons" target="_blank" rel="noopener noreferrer" class="ext"
+                >Material Symbols<i class="ext-icon" data-ui="open_in_new" data-size="14" aria-hidden="true"></i
+                ><span class="sr-only"> (opens in a new tab)</span></a
+              >
+              (© Google LLC, Apache-2.0); tags, categories and popularity from Google Fonts
+            </p>
+          </footer>
+        </aside>
+        <main class="browse">
+          <div class="toolbar">
+            <span id="count" role="status"></span>
+            <div class="filters" id="filters" hidden>
+              <label class="pick"
+                ><select id="category" aria-label="Category">
+                  <option value="">All categories</option></select
+                ><i data-ui="arrow_drop_down" aria-hidden="true"></i
+              ></label>
+            </div>
+            <span class="stats" id="stats"></span>
+          </div>
+          <div class="scroller" id="scroller">
+            <div class="grid" id="grid" role="listbox" aria-label="Icons"></div>
+            <div class="empty" id="empty" hidden></div>
+          </div>
+        </main>
+        <aside class="pane inspector" id="inspector" aria-label="Selected icon">
+          <div class="pane-head">
+            <h2 id="hero-name"></h2>
+            <span class="badge" id="hero-style">outlined</span>
+            <button class="icon-btn" data-copy="name" aria-label="Copy icon name" data-tooltip="Copy name">
+              <i data-ui="content_copy"></i>
+            </button>
+            <button class="icon-btn pane-close" data-close="insp" aria-label="Close" data-tooltip="Close">
+              <i data-ui="close" data-size="24"></i>
+            </button>
+          </div>
+          <div class="stage">
+            <div class="hero" id="hero"></div>
+            <div class="sizes" id="sizes" aria-hidden="true"></div>
+          </div>
+          <div class="hero-meta" id="hero-meta" hidden></div>
+          <div class="empty" id="hero-empty" hidden></div>
+          <div class="actions" id="hero-actions">
+            <button class="btn filled" data-copy="svg">
+              <i data-ui="content_copy" data-size="18"></i><span>Copy SVG</span>
+            </button>
+            <a class="btn tonal" id="download" download><i data-ui="download" data-size="18"></i>Download</a>
+            <a class="btn outlined" href="#usage" id="code-link"><i data-ui="code_xml" data-size="18"></i>Code</a>
+          </div>
+          <div class="codebox" id="snippet-box">
+            <code id="snippet"></code>
+            <button class="icon-btn" data-copy="snippet" aria-label="Copy iconSvg call" data-tooltip="Copy">
+              <i data-ui="content_copy"></i>
+            </button>
+          </div>
+          <section class="usage" id="usage">
+            <header>
+              <h3>Usage <small id="usage-name"></small></h3>
+              <label class="switch">Wrap lines <input type="checkbox" role="switch" id="wrap" /></label>
+            </header>
+            <div class="target" id="target">
+              <div class="tabs-wrap">
+                <div class="tabs" id="family" role="radiogroup" aria-label="Example for">
+                  <label class="tab"><input type="radio" name="family" value="react" checked />React</label>
+                  <label class="tab"><input type="radio" name="family" value="vue" />Vue</label>
+                  <label class="tab"><input type="radio" name="family" value="solid" />Solid</label>
+                  <label class="tab"><input type="radio" name="family" value="lit" />Lit</label>
+                  <label class="tab"><input type="radio" name="family" value="svelte" />Svelte</label>
+                  <label class="tab"><input type="radio" name="family" value="angular" />Angular</label>
+                  <label class="tab" data-tooltip="Web component in plain HTML"
+                    ><input type="radio" name="family" value="html" />Web component</label
+                  >
+                  <label class="tab" data-tooltip="Vanilla JS with the core package"
+                    ><input type="radio" name="family" value="core" />Vanilla JS</label
+                  >
+                  <label class="tab" data-tooltip="Path string, @mdi/js style or precomputed"
+                    ><input type="radio" name="family" value="path" />Path</label
+                  >
+                  <span class="tab-ink" aria-hidden="true"></span>
+                </div>
+              </div>
+              <fieldset class="pill-seg" id="variant" hidden></fieldset>
+            </div>
+            <div class="install codebox">
+              <pre tabindex="0" aria-label="Install command"><code id="install"></code></pre>
+              <button class="icon-btn" data-copy="install" aria-label="Copy install command" data-tooltip="Copy">
+                <i data-ui="content_copy"></i>
+              </button>
+            </div>
+            <div class="codebox">
+              <pre tabindex="0" aria-label="Example code"><code id="example"></code></pre>
+              <button class="icon-btn" data-copy="example" aria-label="Copy example" data-tooltip="Copy">
+                <i data-ui="content_copy"></i>
+              </button>
+            </div>
+            <p class="note" id="usage-note"></p>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <input type="hidden" id="name" value="favorite" />
+    <p class="snackbar" id="snackbar" role="status"></p>
+    <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+    <script type="module">
+      import { iconSvg, iconPath } from './packages/core/dist/index.js';
+
+      const STYLES = ['outlined', 'rounded', 'sharp'];
+      const AXES = ['fill', 'weight', 'grade', 'opsz'];
+      const DEFAULT_ICON = 'favorite';
+      // account_circle → Account Circle, as fonts.google.com/icons shows names
+      const title = (n) => n.replace(/(^|_)(.)/g, (_, sep, c) => (sep && ' ') + c.toUpperCase());
+      const ROW_H = 124; // cell height + gap
+      const OVERSCAN = 3; // rows kept mounted beyond each edge of the viewport
+      const escapeHtml = (t) =>
+        t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const wide = matchMedia('(min-width: 1100px)'); // detail sheet open by default (hidden state stored)
+      const narrow = matchMedia('(max-width: 899px)'); // both side panes are bottom sheets
+      const motion = (el, frames, opts) => {
+        if (el && !reduceMotion.matches) el.animate(frames, { easing: 'cubic-bezier(.05, .7, .1, 1)', ...opts });
+      };
+      const $ = (id) => document.getElementById(id);
+      const count = new Intl.NumberFormat('en');
+      const cache = new Map();
+      const ready = new Map(); // loaded icons, for drawing without awaiting
+      const load = (style, name) => {
+        const key = `${style}/${name}`;
+        if (!cache.has(key))
+          cache.set(
+            key,
+            import(`./packages/${style}/icons/${name}.js`).then((m) => {
+              ready.set(key, m.default);
+              return m.default;
+            }),
+          );
+        return cache.get(key);
+      };
+
+      const styleOf = () => document.querySelector('input[name=style]:checked').value;
+      const axes = () => ({
+        fill: +$('fill').value,
+        weight: +$('weight').value,
+        grade: +$('grade').value,
+        opticalSize: +$('opsz').value,
+      });
+
+      // Small UI icons, rendered with the library itself: <i data-ui="name" data-size="20">
+      function uiIcon(el, name = el.dataset.ui) {
+        el.dataset.ui = name;
+        load('outlined', name).then((icon) => {
+          if (el.dataset.ui === name) el.innerHTML = iconSvg(icon, { size: +(el.dataset.size ?? 20) });
+        });
+      }
+      for (const el of document.querySelectorAll('[data-ui]')) uiIcon(el);
+      for (const n of ['check', 'error', 'pause']) load('outlined', n);
+
+      // Search ignores case, whitespace and underscores: "Account Circle" matches account_circle.
+      const norm = (s) => s.toLowerCase().replace(/[\s_]+/g, '');
+
+      let hero = null;
+      let heroGen = 0;
+      let variants = []; // the selected icon in each style, for the style picker
+      let names = []; // all names for the current style
+      let matches = []; // names matching the search, best first
+
+      // ---- Icon metadata (fonts/metadata.json, written by scripts/fetch-metadata.ts): popularity,
+      // category and search tags per name. Optional: without it, search matches names only.
+      let meta = new Map(); // name -> { pop, cat, tags, rank }
+      let pendingCat = ''; // category from the URL, applied once the options exist
+      const metaReady = fetch('./fonts/metadata.json')
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({}))
+        .then((data) => {
+          const list = Object.entries(data).map(([name, [pop, cat, tags]]) => ({ name, pop, cat, tags, rank: 0 }));
+          list.sort((a, b) => b.pop - a.pop).forEach((m, i) => m.pop && (m.rank = i + 1));
+          meta = new Map(list.map((m) => [m.name, m]));
+          const cats = [...new Set(list.map((m) => m.cat).filter(Boolean))].sort();
+          $('category').innerHTML =
+            '<option value="">All categories</option>' +
+            cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+          $('category').value = cats.includes(pendingCat) ? pendingCat : '';
+          $('filters').hidden = $('sort-pick').hidden = !list.length;
+          syncPickers();
+        });
+      function syncPickers() {
+        $('category').classList.toggle('on', !!$('category').value);
+      }
+
+      const TAGS_SHOWN = 12;
+      function renderMeta(name, all = false) {
+        const m = hero && meta.get(name),
+          el = $('hero-meta');
+        el.hidden = !m;
+        if (!m) return;
+        const tags = all ? m.tags : m.tags.slice(0, TAGS_SHOWN),
+          more = m.tags.length - tags.length;
+        const facts = [
+          m.cat && `<button class="link" data-cat="${escapeHtml(m.cat)}">${escapeHtml(m.cat)}</button>`,
+          m.rank && `#${count.format(m.rank)} most popular`,
+        ].filter(Boolean);
+        el.innerHTML =
+          (facts.length ? `<p>${facts.join(' · ')}</p>` : '') +
+          (m.tags.length
+            ? `<div class="tags" role="group" aria-label="Also found by">${tags
+                .map((t) => `<button class="chip" data-q="${escapeHtml(t)}">${escapeHtml(t)}</button>`)
+                .join('')}${more ? `<button class="chip more" data-more>+${more} more</button>` : ''}</div>`
+            : '');
+      }
+      $('hero-meta').addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if ('more' in b.dataset) return renderMeta($('name').value.trim(), true);
+        if ('cat' in b.dataset) $('category').value = b.dataset.cat;
+        else $('search').value = b.dataset.q;
+        syncPickers();
+        applySearch();
+        writeUrl();
+      });
+      for (const id of ['category', 'sort'])
+        $(id).addEventListener('change', () => {
+          syncPickers();
+          applySearch();
+          writeUrl();
+        });
+
+      async function loadHero() {
+        const prev = hero,
+          my = ++heroGen,
+          name = $('name').value.trim();
+        const [icon, ...rest] = await Promise.all([styleOf(), ...STYLES].map((s) => load(s, name).catch(() => null)));
+        if (my !== heroGen) return;
+        hero = icon;
+        variants = rest;
+        renderMeta(name);
+        render();
+        if (hero !== prev)
+          motion(
+            $('hero').firstElementChild,
+            [
+              { opacity: 0, transform: 'scale(.9)' },
+              { opacity: 1, transform: 'none' },
+            ],
+            { duration: 250 },
+          );
+      }
+
+      let firstLoad = true;
+      async function loadStyle() {
+        const style = styleOf();
+        const [{ names: list }] = await Promise.all([import(`./packages/${style}/names.js`), metaReady]);
+        if (style !== styleOf()) return;
+        names = list;
+        indexWords(style);
+        await loadHero();
+        applySearch(!firstLoad);
+        if (firstLoad) revealSelected();
+        firstLoad = false;
+      }
+
+      function select(name) {
+        $('name').value = name;
+        loadHero();
+        writeUrl();
+        if (!wide.matches && !inspectorOpen()) setInspector(true);
+      }
+
+      // ---- Icon grid: windowed. Only the rows in (or near) the viewport have cells; icon modules
+      // are fetched for those cells once scrolling pauses.
+      const scroller = $('scroller'),
+        gridEl = $('grid');
+      const mounted = new Map(); // index in `matches` -> cell
+      const arrived = new Set(); // cells whose icon module just loaded
+      const pool = []; // detached cells, reused
+      let cols = 0,
+        cellW = 0,
+        gridTop = 0,
+        viewH = 0,
+        tabStop = null,
+        focusI = 0, // roving tabindex
+        loadTimer = 0,
+        arrivedRaf = 0,
+        axesKey = '',
+        axesVersion = 0;
+
+      // How well an icon matches, lower is better (-1: no match): the whole name; name words by prefix
+      // in order from the first word ("shop ca" finds shopping_cart); the same from a later word, or a
+      // whole tag ("magnifier" finds search), so popularity decides between those; every query word a
+      // prefix of a name or tag word; then any substring of the name.
+      function score(e, q, qWords) {
+        if (e.flat === q) return 0;
+        const spans = prefixMatch(e.parts, qWords);
+        if (spans?.[0]) return 1;
+        if (spans || e.tags.has(q)) return 2;
+        if (qWords.every((t) => e.words.some((w) => w.startsWith(t)))) return 3;
+        return e.flat.includes(q) ? 4 : -1;
+      }
+
+      function applySearch(keepScroll = false) {
+        const raw = $('search').value,
+          q = norm(raw),
+          qWords = queryWords(raw),
+          cat = $('category').value,
+          byName = $('sort').value === 'name';
+        const hits = [];
+        for (const e of index) {
+          if (cat && e.cat !== cat) continue;
+          const s = q ? score(e, q, qWords) : 0;
+          if (s >= 0) hits.push([e, s]);
+        }
+        // Names are already alphabetical, and the sort is stable
+        if (!byName) hits.sort((a, b) => a[1] - b[1] || b[0].pop - a[0].pop);
+        matches = hits.map(([e]) => e.name);
+        for (const el of mounted.values()) release(el);
+        mounted.clear();
+        if (!keepScroll) {
+          scroller.scrollTop = 0;
+          focusI = 0;
+        }
+        focusI = Math.min(focusI, Math.max(0, matches.length - 1));
+        $('count').innerHTML =
+          q || cat
+            ? `<strong>${count.format(matches.length)}</strong> of ${count.format(names.length)} icons`
+            : `<strong>${count.format(names.length)}</strong> icons`;
+        gridEl.hidden = !matches.length;
+        $('empty').hidden = !!matches.length;
+        if (!matches.length) renderEmpty();
+        layout(0);
+        motion(gridEl, [{ opacity: 0.4 }, { opacity: 1 }], { duration: 160 });
+      }
+
+      function layout(loadDelay) {
+        const w = gridEl.clientWidth;
+        if (!w) return;
+        gridTop = gridEl.offsetTop;
+        viewH = scroller.clientHeight;
+        const was = cols,
+          y = scroller.scrollTop - gridTop;
+        cols = Math.max(2, Math.floor(w / (narrow.matches ? 92 : 116)));
+        cellW = w / cols;
+        gridEl.style.height = `${Math.ceil(matches.length / cols) * ROW_H}px`;
+        // Column count changed: keep the same icons at the top of the viewport
+        if (was && was !== cols && y > 0)
+          scroller.scrollTop = gridTop + Math.floor((Math.floor(y / ROW_H) * was) / cols) * ROW_H + (y % ROW_H);
+        for (const [i, el] of mounted) place(el, i);
+        renderWindow(loadDelay);
+      }
+      function place(el, i) {
+        el.style.width = `${cellW - 4}px`;
+        el.style.transform = `translate(${(i % cols) * cellW + 2}px, ${Math.floor(i / cols) * ROW_H}px)`;
+      }
+      function makeCell(i) {
+        const n = matches[i],
+          el = pool.pop() ?? newCell();
+        el.setAttribute('aria-selected', n === $('name').value);
+        el.setAttribute('aria-posinset', i + 1);
+        el.setAttribute('aria-setsize', matches.length);
+        el.dataset.name = n;
+        el.dataset.i = i;
+        el.dataset.tooltip = el.children[1].textContent = title(n);
+        place(el, i);
+        return el;
+      }
+      function newCell() {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'cell';
+        el.tabIndex = -1;
+        el.setAttribute('role', 'option');
+        el.dataset.tooltipIfClipped = '';
+        el.innerHTML = '<i></i><span></span>';
+        return el;
+      }
+      function release(el) {
+        el.remove();
+        if (el === tabStop) tabStop = null;
+        el.tabIndex = -1;
+        el.firstElementChild.textContent = '';
+        el.children[2]?.remove(); // a ripple still playing
+        el._path = null;
+        delete el.dataset.v;
+        delete el.dataset.req;
+        if (pool.length < 400) pool.push(el);
+      }
+      // Draws a cell if its icon is loaded and it is stale for the current style and axes.
+      function draw(el, a, style, fresh = false) {
+        const icon = ready.get(`${style}/${el.dataset.name}`),
+          key = `${style}|${axesVersion}`;
+        if (!icon || el.dataset.v === key) return 0;
+        // A drawn cell only gets new path data; the SVG element stays
+        if (el._path) el._path.setAttribute('d', iconPath(icon, { ...a, size: 40 }));
+        else {
+          el.firstElementChild.classList.toggle('fresh', fresh); // fade in only icons that had to be fetched
+          el.firstElementChild.innerHTML = iconSvg(icon, { ...a, size: 40 });
+          el._path = el.firstElementChild.querySelector('path');
+        }
+        el.dataset.v = key;
+        return 1;
+      }
+      function renderWindow(loadDelay = 60) {
+        if (!cols) return;
+        const top = scroller.scrollTop - gridTop,
+          first = Math.max(0, Math.floor(top / ROW_H) - OVERSCAN) * cols,
+          last = Math.min(matches.length, (Math.ceil((top + viewH) / ROW_H) + OVERSCAN) * cols);
+        for (const [i, el] of mounted) {
+          // the focused cell stays, so keyboard focus survives scrolling
+          if ((i < first || i >= last) && el !== document.activeElement) {
+            release(el);
+            mounted.delete(i);
+          }
+        }
+        const a = axes(),
+          style = styleOf(),
+          t0 = performance.now();
+        let drawn = 0,
+          waiting = false;
+        for (let i = last - 1; i >= first; i--) {
+          if (mounted.has(i)) continue;
+          const el = makeCell(i),
+            next = mounted.get(i + 1);
+          if (next) next.before(el);
+          else gridEl.append(el);
+          mounted.set(i, el);
+          if (draw(el, a, style)) drawn++;
+          else waiting = true;
+        }
+        showStats(drawn, performance.now() - t0);
+        if (waiting) {
+          clearTimeout(loadTimer);
+          loadTimer = setTimeout(loadVisible, loadDelay);
+        }
+        syncTabStop();
+      }
+      function loadVisible() {
+        const style = styleOf();
+        for (const el of mounted.values()) {
+          if (el.dataset.v || el.dataset.req) continue;
+          el.dataset.req = '1';
+          load(style, el.dataset.name).then(
+            () => {
+              arrived.add(el);
+              arrivedRaf ||= requestAnimationFrame(drawArrived);
+            },
+            () => {},
+          );
+        }
+      }
+      function drawArrived() {
+        arrivedRaf = 0;
+        const a = axes(),
+          style = styleOf(),
+          t0 = performance.now();
+        let drawn = 0;
+        for (const el of arrived) if (el.isConnected) drawn += draw(el, a, style, true);
+        arrived.clear();
+        showStats(drawn, performance.now() - t0);
+      }
+      scroller.addEventListener('scroll', () => renderWindow(), { passive: true });
+      new ResizeObserver(() => layout()).observe(scroller);
+
+      // One tab stop for the whole grid; arrow keys move between cells.
+      function syncTabStop() {
+        if (!mounted.size) return;
+        let stop = mounted.get(focusI);
+        if (!stop) {
+          const i = Math.min(matches.length - 1, Math.max(0, Math.ceil((scroller.scrollTop - gridTop) / ROW_H)) * cols);
+          stop = mounted.get(i) ?? mounted.values().next().value;
+        }
+        if (stop === tabStop) return;
+        if (tabStop) tabStop.tabIndex = -1;
+        tabStop = stop;
+        stop.tabIndex = 0;
+      }
+      function scrollToRow(i, center = false) {
+        const top = Math.floor(i / cols) * ROW_H + gridTop,
+          view = viewH;
+        if (center) scroller.scrollTop = top - (view - ROW_H) / 2;
+        else if (top < scroller.scrollTop + 8) scroller.scrollTop = top - 8;
+        else if (top + ROW_H > scroller.scrollTop + view - 8) scroller.scrollTop = top + ROW_H - view + 8;
+      }
+      function focusCell(i) {
+        focusI = Math.min(matches.length - 1, Math.max(0, i));
+        scrollToRow(focusI);
+        renderWindow(0);
+        mounted.get(focusI)?.focus({ preventScroll: true });
+      }
+      function revealSelected() {
+        const i = matches.indexOf($('name').value);
+        if (i < 0) return;
+        focusI = i;
+        scrollToRow(i, true);
+        renderWindow(0);
+      }
+      gridEl.addEventListener('keydown', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell || e.altKey || e.metaKey) return;
+        const i = +cell.dataset.i,
+          page = Math.max(1, Math.floor(viewH / ROW_H) - 1) * cols;
+        const to = {
+          ArrowRight: i + 1,
+          ArrowLeft: i - 1,
+          ArrowDown: i + cols,
+          ArrowUp: i - cols,
+          PageDown: i + page,
+          PageUp: i - page,
+          Home: e.ctrlKey ? 0 : i - (i % cols),
+          End: e.ctrlKey ? matches.length - 1 : i - (i % cols) + cols - 1,
+        }[e.key];
+        if (to === undefined) return;
+        e.preventDefault();
+        // Up from the first row goes back to the search field
+        if (e.key === 'ArrowUp' && to < 0) return $('search').focus();
+        if (
+          e.key === 'ArrowDown' &&
+          to >= matches.length &&
+          Math.floor(i / cols) === Math.floor((matches.length - 1) / cols)
+        )
+          return;
+        focusCell(to);
+      });
+      gridEl.addEventListener('focusin', (e) => {
+        const cell = e.target.closest('.cell');
+        if (!cell) return;
+        focusI = +cell.dataset.i;
+        syncTabStop();
+      });
+      gridEl.addEventListener('click', (e) => {
+        const cell = e.target.closest('.cell');
+        if (cell) select(cell.dataset.name);
+      });
+
+      function emptyState(el, icon, body) {
+        el.innerHTML = `<i data-size="40" aria-hidden="true"></i>${body}`;
+        uiIcon(el.firstElementChild, icon);
+      }
+      function renderEmpty() {
+        const q = $('search').value.trim();
+        const alts = nearWords(q);
+        emptyState(
+          $('empty'),
+          'search_off',
+          `<p>No icons found for “${escapeHtml(q)}”${$('category').value ? ` in ${escapeHtml($('category').value)}` : ''}</p>
+          ${alts.length ? `<div class="alts">Did you mean ${alts.map((w) => `<button class="chip" data-q="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join('')}</div>` : '<small>Try a shorter or different word.</small>'}
+          ${$('category').value ? `<button class="btn tonal" data-q="${escapeHtml(q)}" data-cat="">Search all categories</button>` : '<button class="btn tonal" data-q="">Clear search</button>'}`,
+        );
+      }
+      // Up to three other name or tag words within a small edit distance of the query (typo tolerance)
+      // that find something in the selected category
+      function nearWords(q) {
+        const t = q.toLowerCase().replace(/[\s_]+/g, '');
+        if (t.length < 2) return [];
+        const max = t.length < 5 ? 1 : 2;
+        return words
+          .filter(([w]) => w !== t)
+          .map(([w, total]) => [w, editDistance(t, w, max), wordCount(w, total)])
+          .filter(([, d, c]) => d <= max && c)
+          .sort((a, b) => a[1] - b[1] || b[2] - a[2])
+          .slice(0, 3)
+          .map(([w]) => w);
+      }
+      // Levenshtein distance, giving up (max + 1) once it can no longer stay within max
+      function editDistance(a, b, max) {
+        if (Math.abs(a.length - b.length) > max) return max + 1;
+        let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+        for (let i = 1; i <= a.length; i++) {
+          const cur = [i];
+          let best = i;
+          for (let j = 1; j <= b.length; j++) {
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+            best = Math.min(best, cur[j]);
+          }
+          if (best > max) return max + 1;
+          prev = cur;
+        }
+        return prev[b.length];
+      }
+      $('empty').addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-q]');
+        if (!b) return;
+        $('search').value = b.dataset.q;
+        if ('cat' in b.dataset) $('category').value = b.dataset.cat;
+        syncPickers();
+        applySearch();
+        writeUrl();
+        $('search').focus();
+      });
+
+      // Every redraw reports here: the preview plus the grid after an axis change, or newly drawn cells
+      function showStats(n, ms) {
+        // Padded with figure spaces: the right-aligned text keeps its width while the numbers change
+        if (n)
+          $('stats').textContent =
+            `${String(n).padStart(3, '\u2007')} SVG${n === 1 ? '' : 's'} rendered in ${ms.toFixed(2).padStart(5, '\u2007')} ms`;
+      }
+      let selectedName = null;
+      function markSelected(name) {
+        if (name === selectedName) return;
+        selectedName = name;
+        for (const el of mounted.values()) el.setAttribute('aria-selected', el.dataset.name === name);
+      }
+
+      // Always a decimal point, whatever the locale
+      const axisText = (id) => (id === 'fill' ? (+$(id).value).toFixed(2) : $(id).value);
+      function render() {
+        const a = axes(),
+          style = styleOf(),
+          name = $('name').value.trim();
+        for (const id of AXES) {
+          const el = $(id),
+            n = $(`${id}-n`);
+          const text = axisText(id);
+          el.parentElement.style.setProperty('--p', (el.value - el.min) / (el.max - el.min));
+          if (document.activeElement !== n) n.value = text;
+          n.setAttribute('aria-valuenow', el.value);
+          n.closest('.field').classList.toggle('changed', el.value !== el.defaultValue);
+        }
+        $('fill').setAttribute('aria-valuetext', a.fill.toFixed(2));
+        $('opsz').setAttribute('aria-valuetext', `${a.opticalSize}px`);
+        $('reset').disabled = AXES.every((id) => $(id).value === $(id).defaultValue) && !animating;
+        const t0 = performance.now();
+        $('hero-name').textContent = title(hero?.name ?? name);
+        $('hero-style').textContent = style;
+        $('hero').parentElement.hidden = !hero;
+        $('hero-empty').hidden = !!hero;
+        $('snippet-box').hidden = !hero;
+        $('hero-actions').hidden = !hero;
+        let drawn = 0;
+        if (hero) {
+          $('hero').innerHTML = iconSvg(hero, { ...a, size: 200, title: `${title(hero.name)} preview` });
+          $('sizes').innerHTML = [20, 24, 40, 48]
+            .map((size) => `<figure>${iconSvg(hero, { ...a, size })}<figcaption>${size}</figcaption></figure>`)
+            .join('');
+          // The preview's SVG as <name>.svg; a saved file can't inherit currentColor, so the theme's
+          // colour is baked in (render() runs again when the theme changes).
+          const color = getComputedStyle($('hero')).color;
+          $('download').href = `data:image/svg+xml;base64,${btoa(iconSvg(hero, { ...a, size: 200, color }))}`;
+          $('download').download = `${hero.name}.svg`;
+          drawn += 5;
+        } else {
+          emptyState(
+            $('hero-empty'),
+            'search_off',
+            `<p>No ${style} icon named “${escapeHtml(name)}”</p><small>Pick one from the grid.</small>`,
+          );
+        }
+        // The style picker previews the selected icon in each style
+        document.querySelectorAll('#style i').forEach((el, i) => {
+          el.innerHTML = variants[i] ? iconSvg(variants[i], { ...a, size: 28 }) : '';
+          if (variants[i]) drawn++;
+        });
+        markSelected(name);
+        const key = `${a.fill}|${a.weight}|${a.grade}|${a.opticalSize}`;
+        if (key !== axesKey) {
+          axesKey = key;
+          axesVersion++;
+        }
+        for (const el of mounted.values()) drawn += draw(el, a, style);
+        showStats(drawn, performance.now() - t0);
+        // The same call as the Vanilla JS example: the export's name and only the changed axes
+        const ax = changedAxes(a).map(([k, v]) => `${k}: ${v}`);
+        $('snippet').textContent = hero
+          ? `iconSvg(${pascal(hero.name)}${ax.length ? `, { ${ax.join(', ')} }` : ''})`
+          : '';
+        renderUsage(a);
+        writeUrl();
+      }
+
+      // ---- Usage examples -------------------------------------------------------------------------
+      const PKG = '@material-symbols-dynamic';
+      // Where the packages' source lives; package names in the install command link to <REPO>/tree/main/packages/<name>.
+      // Placeholder until there's an official repo: change this one value.
+      const REPO = 'https://github.com/jorisaerts/material-symbols-dynamic';
+      // account_circle → AccountCircle, 10k → Icon10k (same rule as the generated exports)
+      const pascal = (n) => {
+        const p = n
+          .split('_')
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join('');
+        return /^[0-9]/.test(p) ? `Icon${p}` : p;
+      };
+      const num = (v) => +(+v).toFixed(2);
+      // Only the axes that differ from the defaults, so the snippets stay minimal.
+      const changedAxes = (a) => {
+        const out = [];
+        if (a.fill) out.push(['fill', num(a.fill)]);
+        if (a.weight !== 400) out.push(['weight', a.weight]);
+        if (a.grade !== 0) out.push(['grade', a.grade]);
+        if (a.opticalSize !== 24) out.push(['opticalSize', a.opticalSize]);
+        return out;
+      };
+      const kebab = (k) => k.replace(/[A-Z]/g, (c) => '-' + c.toLowerCase());
+      const jsxProps = (ax) => ax.map(([k, v]) => (k === 'fill' && v === 1 ? 'fill' : `${k}={${v}}`));
+      const vueProps = (ax) => ax.map(([k, v]) => (k === 'fill' && v === 1 ? 'fill' : `:${kebab(k)}="${v}"`));
+      const htmlAttrs = (ax) => ax.map(([k, v]) => (k === 'fill' && v === 1 ? 'fill' : `${kebab(k)}="${v}"`));
+      const elementAttrs = (name, style, ax) => [
+        `name="${name}"`,
+        ...(style !== 'outlined' ? [`variant="${style}"`] : []),
+        ...htmlAttrs(ax),
+      ];
+      // A tag with one attribute stays on one line; with more, each attribute gets its own line
+      // (Prettier style). `ind` is the indentation of the line the tag starts on.
+      const tag = (name, attrs, ind, end = ' />') =>
+        attrs.length < 2
+          ? `<${name}${attrs.map((a) => ` ${a}`).join('')}${end}`
+          : `<${name}\n${attrs.map((a) => `${ind}  ${a}`).join('\n')}\n${ind}${end.trimStart()}`;
+      const SYMBOL_END = '></material-symbol>';
+      // `return <X />;`, or a multi-line element wrapped in parentheses
+      const jsxReturn = (el, ind, lead = 'return') =>
+        el.includes('\n') ? `${lead} (\n${ind}  ${el}\n${ind});` : `${lead} ${el};`;
+      const jsxEl = (C, ax, ind) => tag('MaterialSymbol', [`icon={${C}}`, ...jsxProps(ax)], ind);
+      // Markup inside a template literal: a multi-line element goes on its own lines
+      const templated = (el, ind) => (el.includes('\n') ? `\n${ind}  ${el}\n${ind}` : el);
+      // One property stays inline; with more, each gets its own line (Prettier style, trailing comma)
+      const objLit = (ax, ind = '') =>
+        ax.length < 2
+          ? `{ ${ax.map(([k, v]) => `${k}: ${v}`).join('')} }`
+          : `{\n${ax.map(([k, v]) => `${ind}  ${k}: ${v},`).join('\n')}\n${ind}}`;
+
+      const EXAMPLES = {
+        react: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/react ${PKG}/${style}`,
+          code: `import { MaterialSymbol } from '${PKG}/react';
+import { ${C} } from '${PKG}/${style}';
+
+export function Example() {
+  ${jsxReturn(jsxEl(C, ax, '    '), '  ')}
+}`,
+        }),
+        vue: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/vue ${PKG}/${style}`,
+          code: `<script setup lang="ts">
+import { MaterialSymbol } from '${PKG}/vue';
+import { ${C} } from '${PKG}/${style}';
+<\/script>
+
+<template>
+  ${tag('MaterialSymbol', [`:icon="${C}"`, ...vueProps(ax)], '  ')}
+</template>`,
+        }),
+        'vue-tsx': ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/vue ${PKG}/${style}`,
+          code: `import { defineComponent } from 'vue';
+import { MaterialSymbol } from '${PKG}/vue';
+import { ${C} } from '${PKG}/${style}';
+
+export default defineComponent(() => {
+  ${jsxReturn(jsxEl(C, ax, '    '), '  ', 'return () =>')}
+});`,
+          note: 'Needs JSX for Vue, e.g. @vitejs/plugin-vue-jsx.',
+        }),
+        svelte: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/svelte ${PKG}/${style}`,
+          code: `<script>
+  import { MaterialSymbol } from '${PKG}/svelte';
+  import { ${C} } from '${PKG}/${style}';
+<\/script>
+
+${jsxEl(C, ax, '')}`,
+        }),
+        solid: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/solid ${PKG}/${style}`,
+          code: `import { MaterialSymbol } from '${PKG}/solid';
+import { ${C} } from '${PKG}/${style}';
+
+export function Example() {
+  ${jsxReturn(jsxEl(C, ax, '    '), '  ')}
+}`,
+        }),
+        'solid-1': ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/solid-1 ${PKG}/${style}`,
+          code: `import { MaterialSymbol } from '${PKG}/solid-1';
+import { ${C} } from '${PKG}/${style}';
+
+export function Example() {
+  ${jsxReturn(jsxEl(C, ax, '    '), '  ')}
+}`,
+        }),
+        angular: ({ C, name, style, ax }) => ({
+          install: `pnpm add ${PKG}/elements ${PKG}/${style}`,
+          code: `// main.ts
+import { defineMaterialSymbol, registerIcons } from '${PKG}/elements';
+import { ${C} } from '${PKG}/${style}';
+
+defineMaterialSymbol();
+registerIcons({ ${C} });
+
+// example.component.ts
+import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+
+@Component({
+  selector: 'app-example',
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  template: \`${templated(tag('material-symbol', elementAttrs(name, style, ax), '    ', SYMBOL_END), '  ')}\`,
+})
+export class ExampleComponent {}`,
+        }),
+        lit: ({ C, name, style, ax }) => ({
+          install: `pnpm add ${PKG}/elements ${PKG}/${style}`,
+          code: `import { LitElement, html } from 'lit';
+import { customElement } from 'lit/decorators.js';
+import { defineMaterialSymbol, registerIcons } from '${PKG}/elements';
+import { ${C} } from '${PKG}/${style}';
+
+defineMaterialSymbol();
+registerIcons({ ${C} });
+
+@customElement('my-example')
+export class MyExample extends LitElement {
+  render() {
+    return html\`${templated(tag('material-symbol', elementAttrs(name, style, ax), '      ', SYMBOL_END), '    ')}\`;
+  }
+}`,
+        }),
+        html: ({ C, name, style, ax }) => ({
+          install: `pnpm add ${PKG}/elements ${PKG}/${style}`,
+          code: `<script type="module">
+  import { defineMaterialSymbol, registerIcons } from '${PKG}/elements';
+  import { ${C} } from '${PKG}/${style}';
+
+  defineMaterialSymbol();
+  registerIcons({ ${C} });
+<\/script>
+
+${tag('material-symbol', elementAttrs(name, style, ax), '', SYMBOL_END)}`,
+          note: 'For icons picked at runtime, use setIconLoader with loadIcon from …/elements/<style>/dynamic instead of registering them up front.',
+        }),
+        core: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/core ${PKG}/${style}`,
+          code: `import { iconSvg } from '${PKG}/core';
+import { ${C} } from '${PKG}/${style}';
+
+document.querySelector('#icon').innerHTML = iconSvg(${C}, ${objLit([...ax, ['size', 24]])});`,
+        }),
+        path: ({ C, style, ax }) => ({
+          install: `pnpm add ${PKG}/core ${PKG}/${style}`,
+          code: `// icons.ts
+import { iconPath } from '${PKG}/core';
+import { ${C} } from '${PKG}/${style}';
+
+// SVG path data in a 0 0 24 24 box, like an @mdi/js export
+export const ms${C} = iconPath(${C}, ${objLit([...ax, ['viewBox', 24]])});`,
+          note: 'Works anywhere @mdi/js paths do: Vuetify <v-icon>, Quasar, MUI <SvgIcon>, or a plain <path d>. The axes can come from variables; compute each path once, not on every render.',
+        }),
+        raw: ({ C, a, icon }) => ({
+          code: `// Precomputed for these axes: no package needed (0 0 24 24 viewBox)
+export const ms${C} = '${iconPath(icon, { ...a, viewBox: 24 })}';
+
+// <svg viewBox="0 0 24 24" width="24" height="24"><path d={ms${C}} fill="currentColor" /></svg>`,
+          note: 'A plain string you paste into your code. It is fixed to these axes; use the @mdi/js-style example to compute paths at runtime.',
+        }),
+      };
+
+      // ---- Tiny syntax highlighter for the snippets (TS/JSX, Vue/Svelte SFCs, HTML, shell) ---------
+      // One combined regex; the earliest match wins, and on ties the first alternative wins.
+      const TOKEN = new RegExp(
+        [
+          String.raw`(?<com>\/\/[^\n]*|\/\*[\s\S]*?\*\/|<\!--[\s\S]*?--\>)`, // written as <\!-- so the HTML parser doesn't see a comment opener
+          String.raw`(?<str>'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|\x60(?:\\.|[^\x60\\])*\x60)`,
+          String.raw`(?<op>=>)`,
+          String.raw`(?<tag><\/?[A-Za-z][\w.-]*|\/?>)`,
+          String.raw`(?<attr>[:@]?[A-Za-z_][\w-]*(?==))`,
+          String.raw`(?<deco>@[A-Za-z]\w*)`,
+          String.raw`(?<kw>\b(?:import|from|export|const|let|var|return|function|class|extends|default|new|await|async|if|else|true|false|null|undefined)\b)`,
+          String.raw`(?<type>\b[A-Z]\w*\b)`,
+          String.raw`(?<fn>\b[a-z_$][\w$]*(?=\())`,
+          String.raw`(?<prop>\b[A-Za-z_]\w*(?=:\s))`,
+          String.raw`(?<num>\b\d+(?:\.\d+)?\b)`,
+        ].join('|'),
+        'g',
+      );
+      const TOKEN_CLASS = {
+        com: 'com',
+        str: 'str',
+        op: 'kw',
+        tag: 'tag',
+        attr: 'attr',
+        deco: 'fn',
+        kw: 'kw',
+        type: 'type',
+        fn: 'fn',
+        prop: 'attr',
+        num: 'num',
+      };
+      function colorize(code) {
+        let out = '',
+          last = 0;
+        for (const m of code.matchAll(TOKEN)) {
+          const kind = Object.keys(m.groups).find((k) => m.groups[k] !== undefined);
+          out +=
+            escapeHtml(code.slice(last, m.index)) + `<span class="tk-${TOKEN_CLASS[kind]}">${escapeHtml(m[0])}</span>`;
+          last = m.index + m[0].length;
+        }
+        return out + escapeHtml(code.slice(last));
+      }
+      // Package names link to their source folder; copying uses textContent, so it stays the bare command.
+      const linkPackages = (html) =>
+        html.replace(
+          /@material-symbols-dynamic\/([a-z-]+)/g,
+          (m, name) =>
+            `<a class="pkg" href="${REPO}/tree/main/packages/${name}" target="_blank" rel="noopener noreferrer" title="${m} on GitHub">${m}</a>`,
+        );
+      const colorizeShell = (line) =>
+        line.replace(
+          /^(\S+)\s+(\S+)(.*)$/,
+          (_, cmd, sub, rest) =>
+            `<span class="tk-fn">${escapeHtml(cmd)}</span> <span class="tk-kw">${escapeHtml(sub)}</span><span class="tk-str">${linkPackages(escapeHtml(rest))}</span>`,
+        );
+
+      let lastUsage = '',
+        lastShape = '';
+      function renderUsage(a) {
+        $('usage').hidden = !hero;
+        if (!hero) return;
+        const style = styleOf(),
+          target = targetPick.value;
+        const ax = changedAxes(a);
+        const key = [hero.name, style, target, JSON.stringify(ax)].join('|');
+        if (key === lastUsage) return;
+        lastUsage = key;
+        const shapeKey = [hero.name, style, target].join('|');
+        if (shapeKey !== lastShape) {
+          lastShape = shapeKey;
+          motion($('example'), [{ opacity: 0.3 }, { opacity: 1 }], { duration: 200 });
+        }
+        const ex = EXAMPLES[target]({ C: pascal(hero.name), name: hero.name, style, ax, icon: hero, a });
+        $('usage-name').textContent = `${title(hero.name)} · ${style}`;
+        $('install').closest('.install').hidden = !ex.install;
+        $('install').innerHTML = ex.install ? colorizeShell(ex.install) : '';
+        $('example').innerHTML = colorize(ex.code);
+        $('usage-note').textContent = ex.note ?? '';
+        $('usage-note').hidden = !ex.note;
+      }
+
+      // The example picker: a tab per framework family; families with several targets get a variant toggle
+      const VARIANTS = {
+        vue: { vue: 'SFC', 'vue-tsx': 'TSX' },
+        solid: { solid: 'Solid 2', 'solid-1': 'Solid 1' },
+        path: { path: 'Path string', raw: 'Raw path' },
+      };
+      const familyOf = (t) => Object.keys(VARIANTS).find((f) => t in VARIANTS[f]) ?? t;
+      const lastVariant = {}; // family → the target last shown for it
+      let target = 'react';
+      const tabs = $('family');
+      // Moves the indicator to the checked tab and scrolls just far enough to show it and a bit of its neighbours
+      function showTab(smooth) {
+        const tab = tabs.querySelector('input:checked').parentElement,
+          peek = 56;
+        tabs.style.setProperty('--l', `${tab.offsetLeft}px`);
+        tabs.style.setProperty('--w', `${tab.offsetWidth}px`);
+        tabs.scrollTo({
+          left: Math.min(
+            tab.offsetLeft - peek,
+            Math.max(tabs.scrollLeft, tab.offsetLeft + tab.offsetWidth + peek - tabs.clientWidth),
+          ),
+          behavior: smooth && !reduceMotion.matches ? 'smooth' : 'auto',
+        });
+        fadeTabs();
+      }
+      function fadeTabs() {
+        tabs.classList.toggle('more-l', tabs.scrollLeft > 1);
+        tabs.classList.toggle('more-r', tabs.scrollLeft < tabs.scrollWidth - tabs.clientWidth - 1);
+      }
+      const targetPick = {
+        get value() {
+          return target;
+        },
+        set value(v) {
+          const family = familyOf(v),
+            tab = tabs.querySelector(`input[value="${family}"]`),
+            variants = VARIANTS[family];
+          target = lastVariant[family] = v;
+          tab.checked = true;
+          $('variant').hidden = !variants;
+          if (variants && !$('variant').querySelector(`input[value="${v}"]`))
+            $('variant').innerHTML =
+              `<legend class="sr-only">${tab.parentElement.textContent.trim()} variant</legend>` +
+              Object.entries(variants)
+                .map(([t, text]) => `<label><input type="radio" name="target" value="${t}" />${text}</label>`)
+                .join('');
+          if (variants) $('variant').querySelector(`input[value="${v}"]`).checked = true;
+          showTab(true);
+        },
+      };
+      tabs.addEventListener('scroll', fadeTabs, { passive: true });
+      // also when the sheet first shows: nothing can be measured while it is hidden
+      new ResizeObserver(() => showTab()).observe(tabs);
+      document.fonts.ready.then(() => showTab());
+      // A mouse wheel scrolls the tabs sideways while there is more in that direction
+      tabs.addEventListener(
+        'wheel',
+        (e) => {
+          if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+          const max = tabs.scrollWidth - tabs.clientWidth;
+          if (e.deltaY < 0 ? tabs.scrollLeft <= 0 : tabs.scrollLeft >= max - 1) return;
+          e.preventDefault();
+          tabs.scrollLeft += e.deltaY;
+        },
+        { passive: false },
+      );
+      try {
+        const t = localStorage.getItem('playground-target');
+        if (t && EXAMPLES[t]) targetPick.value = t;
+      } catch {}
+      try {
+        $('wrap').checked = localStorage.getItem('playground-wrap') === '1';
+      } catch {}
+      $('wrap').addEventListener('change', () => {
+        $('usage').classList.toggle('wrap', $('wrap').checked);
+        try {
+          localStorage.setItem('playground-wrap', $('wrap').checked ? '1' : '0');
+        } catch {}
+        writeUrl();
+      });
+      $('target').addEventListener('change', (e) => {
+        const v = e.target.value;
+        targetPick.value =
+          e.target.name === 'family' ? (lastVariant[v] ?? Object.keys(VARIANTS[v] ?? { [v]: 0 })[0]) : v;
+        try {
+          localStorage.setItem('playground-target', targetPick.value);
+        } catch {}
+        renderUsage(axes());
+        writeUrl();
+      });
+
+      let snackTimer = 0;
+      function snackbar(text) {
+        $('snackbar').textContent = text;
+        $('snackbar').classList.add('show');
+        clearTimeout(snackTimer);
+        snackTimer = setTimeout(() => $('snackbar').classList.remove('show'), 4000);
+      }
+
+      // ---- Copy buttons: data-copy names an element (its text is copied) or one of these sources
+      const COPY = {
+        name: () => hero?.name ?? '',
+        svg: () => (hero ? iconSvg(hero, { ...axes(), size: 24 }) : ''),
+      };
+      const COPIED = { name: 'Icon name', svg: 'SVG', install: 'Install command', example: 'Example' };
+      document.addEventListener('click', async (e) => {
+        const b = e.target.closest('button[data-copy]');
+        if (!b) return;
+        let ok = true;
+        try {
+          await navigator.clipboard.writeText(COPY[b.dataset.copy]?.() ?? $(b.dataset.copy).textContent);
+        } catch {
+          ok = false;
+        }
+        const icon = b.querySelector('i'),
+          label = b.querySelector('span');
+        b.dataset.label ??= label?.textContent ?? '';
+        b.dataset.tip ??= b.dataset.tooltip ?? '';
+        uiIcon(icon, ok ? 'check' : 'error');
+        b.classList.toggle('done', ok);
+        b.classList.toggle('failed', !ok);
+        if (label) label.textContent = ok ? 'Copied' : 'Failed';
+        motion(
+          icon,
+          [
+            { transform: 'scale(.6)', opacity: 0 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 200 },
+        );
+        if (b.dataset.tip) setTooltip(b, ok ? 'Copied' : 'Copy failed');
+        snackbar(ok ? `${COPIED[b.dataset.copy] ?? 'Code'} copied to clipboard` : 'Copy failed');
+        clearTimeout(b._t);
+        b._t = setTimeout(() => {
+          uiIcon(icon, 'content_copy');
+          b.classList.remove('done', 'failed');
+          if (label) label.textContent = b.dataset.label;
+          if (b.dataset.tip) setTooltip(b, b.dataset.tip);
+        }, 1500);
+      });
+
+      // ---- Controls
+      // Slider-driven redraws: at most one per frame
+      let renderRaf = 0;
+      const scheduleRender = () => {
+        renderRaf ||= requestAnimationFrame(() => {
+          renderRaf = 0;
+          render();
+        });
+      };
+      let searchTimer = 0;
+      $('search').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(applySearch, 120);
+        writeUrl();
+      });
+      $('search-box').addEventListener('click', (e) => e.target.closest('.pick') || $('search').focus());
+      for (const id of AXES) {
+        const el = $(id),
+          n = $(`${id}-n`);
+        el.addEventListener('input', scheduleRender);
+        // Announced as a spin button (↑/↓ below); a text field still takes "0,5" and selects on focus
+        n.setAttribute('role', 'spinbutton');
+        n.setAttribute('aria-valuemin', el.min);
+        n.setAttribute('aria-valuemax', el.max);
+        // The number field accepts typed values (comma or point); the range clamps and snaps them
+        n.addEventListener('input', () => {
+          const v = parseFloat(n.value.replace(',', '.'));
+          if (Number.isNaN(v)) return;
+          el.value = v;
+          render();
+        });
+        n.addEventListener('keydown', (e) => {
+          const dir = { ArrowUp: 1, ArrowDown: -1 }[e.key];
+          if (e.key === 'Enter') n.value = axisText(id);
+          if (!dir) return;
+          e.preventDefault();
+          el.value = +el.value + dir * el.step * (e.shiftKey ? 10 : 1);
+          n.value = axisText(id);
+          render();
+        });
+        n.addEventListener('focus', () => n.select());
+        n.addEventListener('blur', render);
+        el.parentElement.style.setProperty('--d', (el.defaultValue - el.min) / (el.max - el.min));
+        el.parentElement.classList.toggle('ticked', el.defaultValue !== el.min);
+        el.addEventListener('dblclick', () => {
+          el.value = el.defaultValue;
+          render();
+        });
+      }
+      $('style').addEventListener('change', () => {
+        closeSuggest();
+        loadStyle();
+      });
+
+      let raf = 0,
+        animating = false;
+      function setAnimating(on) {
+        animating = on;
+        $('animate').setAttribute('aria-pressed', on);
+        uiIcon($('animate').querySelector('i'), on ? 'pause' : 'play_arrow');
+        cancelAnimationFrame(raf);
+        if (!on) return render();
+        const start = performance.now();
+        const tick = (now) => {
+          const t = (now - start) / 1000;
+          $('weight').value = 400 + 300 * Math.sin(t * 1.3);
+          $('fill').value = (Math.sin(t * 0.7) + 1) / 2;
+          $('grade').value = 75 + 125 * Math.sin(t * 0.9 + 1);
+          render();
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+      }
+      $('animate').addEventListener('click', () => setAnimating(!animating));
+      $('reset').addEventListener('click', () => {
+        for (const id of AXES) $(id).value = $(id).defaultValue;
+        setAnimating(false);
+        snackbar('Axes reset to defaults');
+      });
+
+      // ---- Autocomplete: words from the icon names, plus whole icon names, matched by word prefix ----
+      const SUGGEST_MAX = 8,
+        SUGGEST_WORDS = 4;
+      let words = []; // [word, how many icons it finds]: name words, then tag-only words, most common first
+      let nameSet = new Set();
+      let index = []; // per name: what the search compares against
+      let catCount = new Map(); // category -> word -> how many icons of that category it finds
+      // How many icons searching for a word shows, exactly as applySearch counts them
+      const resultCount = (w) => {
+        const cat = $('category').value;
+        return index.reduce((n, e) => n + (!(cat && e.cat !== cat) && score(e, w, [w]) >= 0), 0);
+      };
+      // How many icons contain a word within the selected category (all: the precomputed total)
+      const wordCount = (w, total) => {
+        const cat = $('category').value;
+        return cat ? (catCount.get(cat)?.get(w) ?? 0) : total;
+      };
+      const WORD = /^[\p{L}\p{N}]{2,}$/u; // tag words worth suggesting (no "1.5x", "16:9", single letters)
+      // Most names exist in every style, so entries (read-only) are shared and built once from the metadata
+      const entries = new Map(); // name -> index entry
+      function entryOf(name) {
+        let e = entries.get(name);
+        if (e) return e;
+        const parts = name.split('_'),
+          m = meta.get(name),
+          tags = m?.tags ?? [];
+        const own = new Set(parts),
+          // name words first: words.slice(0, own) are the name's, the rest come from tags only
+          words = [...new Set([...own, ...tags.flatMap((t) => t.split(/\s+/))])];
+        e = {
+          name,
+          flat: norm(name),
+          parts,
+          tags: new Set(tags.map(norm)),
+          words,
+          own: own.size,
+          pop: m?.pop ?? 0,
+          cat: m?.cat ?? '',
+        };
+        entries.set(name, e);
+        return e;
+      }
+      const styleIndexes = new Map(); // style -> { index, catCount, words, nameSet }
+      function indexWords(style) {
+        let built = styleIndexes.get(style);
+        if (!built) {
+          const inName = new Map(),
+            inTags = new Map(),
+            byCat = new Map(),
+            bump = (map, w) => map.set(w, (map.get(w) ?? 0) + 1);
+          const list = names.map(entryOf);
+          for (const e of list) {
+            let inCat = null;
+            if (e.cat) {
+              inCat = byCat.get(e.cat);
+              if (!inCat) byCat.set(e.cat, (inCat = new Map()));
+            }
+            const { words: ws, own } = e;
+            for (let i = 0; i < ws.length; i++) {
+              bump(i < own ? inName : inTags, ws[i]);
+              if (inCat) bump(inCat, ws[i]);
+            }
+          }
+          const total = (w) => (inName.get(w) ?? 0) + (inTags.get(w) ?? 0),
+            rank = (ws) => ws.map((w) => [w, total(w)]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+          built = {
+            index: list,
+            catCount: byCat,
+            words: [
+              ...rank([...inName.keys()]),
+              ...rank([...inTags.keys()].filter((w) => !inName.has(w) && WORD.test(w))),
+            ],
+            nameSet: new Set(names),
+          };
+          styleIndexes.set(style, built);
+        }
+        ({ index, catCount, words, nameSet } = built);
+      }
+      const queryWords = (raw) =>
+        raw
+          .toLowerCase()
+          .split(/[\s_]+/)
+          .filter(Boolean);
+      // Every query word must be a prefix of a distinct word of the name, in order.
+      function prefixMatch(parts, q) {
+        const spans = [];
+        let from = 0;
+        for (const t of q) {
+          const i = parts.findIndex((p, j) => j >= from && p.startsWith(t));
+          if (i < 0) return null;
+          spans[i] = t.length;
+          from = i + 1;
+        }
+        return spans;
+      }
+      function suggestions(raw) {
+        const q = queryWords(raw);
+        if (!q.length) return [];
+        const out = [];
+        // Single word typed: complete it to common words first ("ca" -> cancel, cart, …)
+        if (q.length === 1)
+          for (const [w, total] of words) {
+            if (out.length >= SUGGEST_WORDS) break;
+            if (!w.startsWith(q[0]) || w === q[0]) continue;
+            if (wordCount(w, total)) out.push({ value: w, parts: [w], spans: [q[0].length], count: resultCount(w) });
+          }
+        const seen = new Set(out.map((s) => s.value));
+        const named = [],
+          cat = $('category').value;
+        for (const { name: n, parts, cat: c } of index) {
+          if (seen.has(n) || (cat && c !== cat)) continue;
+          const spans = prefixMatch(parts, q);
+          if (spans) named.push({ value: n, parts, spans, icon: n, rank: (spans[0] ? 0 : 1) * 100 + parts.length });
+        }
+        named.sort((a, b) => a.rank - b.rank || a.value.length - b.value.length || a.value.localeCompare(b.value));
+        out.push(...named.slice(0, SUGGEST_MAX - out.length));
+        for (const s of out) if (!s.icon && nameSet.has(s.value)) s.icon = s.value; // a word that is also an icon
+        return out;
+      }
+
+      let suggested = [],
+        active = -1,
+        suggestGen = 0;
+      const input = $('search'),
+        list = $('suggest');
+      function setActive(i) {
+        active = i;
+        [...list.children].forEach((li, j) => li.setAttribute('aria-selected', j === i));
+        if (i >= 0) input.setAttribute('aria-activedescendant', `suggest-${i}`);
+        else input.removeAttribute('aria-activedescendant');
+      }
+      function closeSuggest() {
+        suggestGen++;
+        suggested = [];
+        list.hidden = true;
+        list.innerHTML = '';
+        input.setAttribute('aria-expanded', 'false');
+        setActive(-1);
+      }
+      function openSuggest() {
+        const items = document.activeElement === input ? suggestions(input.value) : [];
+        // Nothing to add when the only suggestion is exactly what's typed
+        if (!items.length || (items.length === 1 && norm(items[0].value) === norm(input.value))) return closeSuggest();
+        const my = ++suggestGen,
+          style = styleOf(),
+          a = axes(),
+          searchIcon = ready.get('outlined/search');
+        suggested = items;
+        list.innerHTML = items
+          .map((s, i) => {
+            const label = s.parts
+              .map((p, j) => {
+                const k = s.spans[j] ?? 0;
+                return escapeHtml(p.slice(0, k)) + (k < p.length ? `<b>${escapeHtml(p.slice(k))}</b>` : '');
+              })
+              .join(' ');
+            const note = s.count ? `<small>${count.format(s.count)} icon${s.count === 1 ? '' : 's'}</small>` : '';
+            const lead = s.icon || !searchIcon ? '' : iconSvg(searchIcon, { size: 20 });
+            return `<li role="option" id="suggest-${i}" class="${s.icon ? 'icon' : ''}" aria-selected="false" aria-label="${s.value.replaceAll('_', ' ')}"><i aria-hidden="true">${lead}</i><span class="label">${label}</span>${note}<kbd aria-hidden="true">↵</kbd></li>`;
+          })
+          .join('');
+        list.hidden = false;
+        input.setAttribute('aria-expanded', 'true');
+        setActive(-1);
+        // Icon previews follow the current style and axes; filled in as their modules arrive
+        items.forEach((s, i) => {
+          if (!s.icon) return;
+          load(style, s.icon)
+            .then((icon) => {
+              if (my === suggestGen) list.children[i].firstElementChild.innerHTML = iconSvg(icon, { ...a, size: 24 });
+            })
+            .catch(() => {});
+        });
+      }
+      function pickSuggestion(i) {
+        const s = suggested[i];
+        if (!s) return;
+        input.value = s.value.replaceAll('_', ' ');
+        closeSuggest();
+        clearTimeout(searchTimer);
+        applySearch();
+        writeUrl();
+        // Picking a whole icon name also makes it the previewed icon
+        if (s.icon) select(s.icon);
+      }
+
+      let suggestTimer = 0;
+      input.addEventListener('input', () => {
+        clearTimeout(suggestTimer);
+        suggestTimer = setTimeout(openSuggest, 60);
+      });
+      input.addEventListener('blur', () => {
+        clearTimeout(suggestTimer);
+        closeSuggest();
+      });
+      input.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        const n = suggested.length;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!n) return openSuggest();
+          const step = e.key === 'ArrowDown' ? 1 : -1;
+          // cycles through the options and back to the input (-1)
+          setActive(((active + 1 + step + n + 1) % (n + 1)) - 1);
+        } else if (e.key === 'Enter' && active >= 0) {
+          e.preventDefault();
+          pickSuggestion(active);
+        } else if (e.key === 'Enter') {
+          // Enter on the plain query: straight to the first result
+          e.preventDefault();
+          clearTimeout(searchTimer);
+          clearTimeout(suggestTimer);
+          closeSuggest();
+          applySearch();
+          if (!matches.length) return;
+          select(matches[0]);
+          focusCell(0);
+        } else if (e.key === 'Tab' && n && !e.shiftKey && active >= 0) {
+          e.preventDefault();
+          pickSuggestion(active);
+        } else if (e.key === 'Escape' && n) {
+          e.preventDefault(); // keep the native "clear search" for a second Escape
+          e.stopPropagation();
+          closeSuggest();
+        }
+      });
+      // Keep focus in the input while clicking an option
+      list.addEventListener('mousedown', (e) => e.preventDefault());
+      list.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const li = e.target.closest('li');
+        if (li) pickSuggestion([...list.children].indexOf(li));
+      });
+      list.addEventListener('mousemove', (e) => {
+        const li = e.target.closest('li');
+        if (li) setActive([...list.children].indexOf(li));
+      });
+
+      // ---- Panes: the detail sheet sits beside the grid: open by default on wide screens (hidden
+      // state stored per viewer), opened on demand below that. On narrow screens both side sheets
+      // are bottom sheets.
+      const root = document.documentElement.classList;
+      const inspectorOpen = () => (wide.matches ? !root.contains('insp-hidden') : root.contains('insp-open'));
+      function syncPanes() {
+        const open = inspectorOpen(),
+          btn = $('hero-toggle'),
+          label = open ? 'Hide details' : 'Show details';
+        btn.setAttribute('aria-expanded', String(open));
+        btn.setAttribute('aria-label', label);
+        btn.innerHTML = '<i data-size="24"></i>';
+        uiIcon(btn.firstElementChild, open ? 'right_panel_close' : 'right_panel_open');
+        setTooltip(btn, label);
+        $('controls-toggle').setAttribute('aria-expanded', String(root.contains('ctl-open')));
+      }
+      function setInspector(open) {
+        if (wide.matches) {
+          root.toggle('insp-hidden', !open);
+          try {
+            if (open) localStorage.removeItem('playground-preview');
+            else localStorage.setItem('playground-preview', 'hidden');
+          } catch {}
+        } else {
+          root.toggle('insp-open', open);
+          if (open) root.remove('ctl-open');
+        }
+        syncPanes();
+      }
+      function setControls(open) {
+        root.toggle('ctl-open', open);
+        if (open) root.remove('insp-open');
+        syncPanes();
+      }
+      $('hero-toggle').addEventListener('click', () => setInspector(!inspectorOpen()));
+      $('controls-toggle').addEventListener('click', () => setControls(!root.contains('ctl-open')));
+      document.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-close]');
+        if (!b) return;
+        if (b.dataset.close === 'ctl') setControls(false);
+        else setInspector(false);
+      });
+      wide.addEventListener('change', () => {
+        root.remove('insp-open');
+        syncPanes();
+      });
+      narrow.addEventListener('change', () => setControls(false));
+
+      // "Code" jumps to the usage section inside the detail panel; #usage in a link opens it there.
+      function showUsage() {
+        if (!inspectorOpen()) setInspector(true);
+        const pane = $('inspector');
+        pane.scrollTo({
+          top: $('usage').offsetTop - pane.offsetTop - 8,
+          behavior: reduceMotion.matches ? 'auto' : 'smooth',
+        });
+      }
+      $('code-link').addEventListener('click', (e) => {
+        e.preventDefault();
+        history.replaceState(null, '', `${location.pathname}${location.search}#usage`);
+        showUsage();
+        $('example').parentElement.focus({ preventScroll: true });
+      });
+      // Drop #usage once the section scrolls back out below the panel's viewport.
+      let usageSeen = false;
+      new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) usageSeen = true;
+          else if (usageSeen && entry.boundingClientRect.top > (entry.rootBounds?.top ?? 0)) {
+            usageSeen = false;
+            if (location.hash === '#usage') history.replaceState(null, '', location.pathname + location.search);
+          }
+        },
+        { root: $('inspector') },
+      ).observe($('usage'));
+
+      // ---- Keyboard: "/" or Cmd/Ctrl+K focuses the search; Escape closes an open drawer or sheet
+      const typing = (el) =>
+        el.isContentEditable ||
+        el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        (el.tagName === 'INPUT' && !['range', 'radio', 'checkbox'].includes(el.type));
+      document.addEventListener('keydown', (e) => {
+        if (
+          (e.key === 'k' && (e.metaKey || e.ctrlKey)) ||
+          (e.key === '/' && !typing(e.target) && !e.metaKey && !e.ctrlKey)
+        ) {
+          e.preventDefault();
+          input.focus();
+          input.select();
+        } else if (e.key === 'Escape' && !e.defaultPrevented && tip.hidden) {
+          if (root.contains('ctl-open')) setControls(false);
+          else if (!wide.matches && inspectorOpen()) setInspector(false);
+        }
+      });
+
+      $('repo').href = REPO;
+
+      // Theme: light / dark / system (stored per viewer)
+      const themeNow = document.documentElement.dataset.theme ?? 'system';
+      document.querySelector(`.theme input[value=${themeNow}]`).checked = true;
+      document.querySelector('.theme').addEventListener('change', (e) => {
+        const t = e.target.value;
+        const apply = () => {
+          if (t === 'system') delete document.documentElement.dataset.theme;
+          else document.documentElement.dataset.theme = t;
+          syncThemeColor(t);
+          render(); // re-bake the download's colour
+        };
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const root = document.documentElement;
+          root.classList.add('theming');
+          document.startViewTransition(apply).finished.finally(() => root.classList.remove('theming'));
+        } else apply();
+        try {
+          if (t === 'system') localStorage.removeItem('playground-theme');
+          else localStorage.setItem('playground-theme', t);
+        } catch {}
+      });
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => render());
+
+      // ---- Ripple: a pressed state layer that grows from the touch point
+      document.addEventListener('pointerdown', (e) => {
+        const el = e.target.closest?.('.btn, .icon-btn, .chip, .cell, .seg label, .style-pick label, .tab');
+        if (!el || el.disabled || reduceMotion.matches) return;
+        const r = el.getBoundingClientRect(),
+          x = e.clientX - r.left,
+          y = e.clientY - r.top,
+          dot = document.createElement('div');
+        dot.className = 'ripple';
+        dot.style.cssText = `--rx:${x}px;--ry:${y}px;--rs:${2 * Math.hypot(Math.max(x, r.width - x), Math.max(y, r.height - y))}px`;
+        el.append(dot);
+        setTimeout(() => dot.remove(), 500);
+      });
+
+      // ---- Tooltips for [data-tooltip] (WCAG 1.4.13: hover and focus, hoverable, Escape dismisses).
+      // The text duplicates the control's accessible name, so it is not announced a second time.
+      const tip = $('tooltip');
+      let tipFor = null,
+        tipShowTimer = 0,
+        tipHideTimer = 0;
+      function placeTip() {
+        // Measure at the left edge (near the right one a fixed box shrinks to fit), and untransformed:
+        // the entrance scale(0.9) would make the box look too small and place it too far right.
+        tip.style.left = '0px';
+        const r = tipFor.getBoundingClientRect(),
+          t = { width: tip.offsetWidth, height: tip.offsetHeight },
+          gap = 6;
+        let top = r.bottom + gap;
+        if (top + t.height > innerHeight - 4) top = r.top - t.height - gap; // flip above near the bottom edge
+        const left = Math.min(Math.max(4, r.left + r.width / 2 - t.width / 2), innerWidth - t.width - 4);
+        tip.style.top = `${top}px`;
+        tip.style.left = `${left}px`;
+      }
+      // Grid cells already show their name; a tooltip only helps when the label is cut off.
+      const isClipped = (el) => {
+        const label = el.querySelector(':scope > span');
+        return !!label && (label.scrollWidth > label.clientWidth || label.scrollHeight > label.clientHeight);
+      };
+      function showTip(el, delay) {
+        if ('tooltipIfClipped' in el.dataset && !isClipped(el)) return hideTip();
+        clearTimeout(tipHideTimer);
+        clearTimeout(tipShowTimer);
+        if (tipFor === el && !tip.hidden) return;
+        tipShowTimer = setTimeout(() => {
+          tipFor = el;
+          tip.textContent = el.dataset.tooltip;
+          tip.hidden = false;
+          placeTip();
+          requestAnimationFrame(() => tip.classList.add('show'));
+        }, delay);
+      }
+      function hideTip(delay = 0) {
+        clearTimeout(tipShowTimer);
+        clearTimeout(tipHideTimer);
+        tipHideTimer = setTimeout(() => {
+          tip.classList.remove('show');
+          tip.hidden = true;
+          tipFor = null;
+        }, delay);
+      }
+      function setTooltip(el, text) {
+        el.dataset.tooltip = text;
+        if (tipFor === el && !tip.hidden) {
+          tip.textContent = text;
+          placeTip();
+        }
+      }
+      document.addEventListener('pointerover', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (tip.contains(e.target)) {
+          clearTimeout(tipHideTimer);
+          return;
+        }
+        const el = e.target.closest('[data-tooltip]');
+        if (el) showTip(el, tipFor ? 0 : 400);
+        else if (tipFor || tipShowTimer) hideTip(100);
+      });
+      document.addEventListener('pointerout', (e) => {
+        if (!e.relatedTarget || (!e.relatedTarget.closest?.('[data-tooltip]') && !tip.contains(e.relatedTarget)))
+          hideTip(100);
+      });
+      document.addEventListener('focusin', (e) => {
+        const el = e.target.closest('[data-tooltip]');
+        if (el && e.target.matches(':focus-visible')) showTip(el, 0);
+        else hideTip();
+      });
+      document.addEventListener('focusout', () => hideTip());
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !tip.hidden) hideTip();
+      });
+      addEventListener('scroll', () => hideTip(), true);
+
+      // ---- URL state: every control is mirrored in the query string, so a reload or a shared link
+      // restores the same page. Only values that differ from the defaults are written.
+      const field = (id) => ({ get: () => $(id).value, set: (v) => ($(id).value = v), initial: $(id).defaultValue });
+      const URL_STATE = {
+        icon: { get: () => $('name').value.trim(), set: (v) => ($('name').value = v), initial: DEFAULT_ICON },
+        style: {
+          get: styleOf,
+          set: (v) => STYLES.includes(v) && (document.querySelector(`input[name=style][value=${v}]`).checked = true),
+          initial: STYLES[0],
+        },
+        fill: field('fill'),
+        weight: field('weight'),
+        grade: field('grade'),
+        opsz: field('opsz'),
+        q: { get: () => $('search').value.trim(), set: (v) => ($('search').value = v), initial: '' },
+        cat: {
+          get: () => (meta.size ? $('category').value : pendingCat),
+          set: (v) => (pendingCat = v),
+          initial: '',
+        },
+        sort: { get: () => $('sort').value, set: (v) => v === 'name' && ($('sort').value = v), initial: 'popular' },
+        example: { get: () => targetPick.value, set: (v) => EXAMPLES[v] && (targetPick.value = v), initial: 'react' },
+        wrap: {
+          get: () => ($('wrap').checked ? '1' : ''),
+          set: (v) => ($('wrap').checked = v === '1' || v === 'true'),
+          initial: '',
+        },
+      };
+      function readUrl() {
+        const params = new URLSearchParams(location.search);
+        for (const [param, state] of Object.entries(URL_STATE)) if (params.has(param)) state.set(params.get(param));
+        $('usage').classList.toggle('wrap', $('wrap').checked);
+      }
+      let urlTimer = 0;
+      function writeUrl() {
+        clearTimeout(urlTimer);
+        urlTimer = setTimeout(() => {
+          // debounced: browsers throttle rapid replaceState calls (e.g. while animating)
+          const params = new URLSearchParams();
+          for (const [param, state] of Object.entries(URL_STATE)) {
+            const v = state.get();
+            if (v !== state.initial) params.set(param, v);
+          }
+          const qs = params.toString();
+          history.replaceState(null, '', (qs ? `?${qs}` : location.pathname) + location.hash);
+        }, 250);
+      }
+
+      readUrl();
+      syncPanes();
+      loadStyle().then(() => {
+        if (location.hash === '#usage' && hero) showUsage();
+      });
+    </script>
+  </body>
+</html>
