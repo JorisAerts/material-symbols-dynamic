@@ -77,6 +77,6 @@
     "svelte": "^5"
   },
   "devDependencies": {
-    "svelte": "5.60.0"
+    "svelte": "5.60.2"
   }
 }
